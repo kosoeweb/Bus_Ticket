@@ -13,6 +13,11 @@
   <meta name="apple-mobile-web-app-title" content="UTT Bus Ticket">
   <link rel="apple-touch-icon" href="app-icon.png">
 
+  <!-- Preconnect to CDNs for Faster Handshake -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+
   <!-- Bootstrap 5 & FontAwesome -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
@@ -335,7 +340,7 @@
             <i class="fa-solid fa-ticket me-1"></i> လက်မှတ်စစ်/ထုတ်ရန်
           </button>
         </div>
-        <button class="btn btn-sm btn-outline-light px-2 py-1" onclick="syncFreshDataFromServer()" title="နောက်ဆုံးအခြေအနေ ပြန်စစ်ရန်">
+        <button id="btnHeaderSync" class="btn btn-sm btn-outline-light px-2 py-1" onclick="syncFreshDataFromServer(true)" title="နောက်ဆုံးအခြေအနေ ပြန်စစ်ရန်">
           <i class="fa-solid fa-rotate"></i>
         </button>
         <button id="btnInstallPwa" class="btn btn-sm btn-light fw-semibold px-2 py-1" onclick="triggerPwaInstall()" title="ဖုန်းတွင် App အဖြစ် Install လုပ်ရန်">
@@ -533,7 +538,7 @@
                       <div id="perSeatInputContainer" class="d-flex flex-column gap-2"></div>
                     </div>
 
-                    <button type="submit" id="btnSubmitBooking" class="btn btn-orange w-100 py-2.5 py-2 fs-6 shadow-sm rounded-3">
+                    <button type="submit" id="btnSubmitBooking" class="btn btn-orange w-100 py-2 fs-6 shadow-sm rounded-3">
                       <i class="fa-solid fa-paper-plane me-2"></i> ခုံနေရာ အတည်ပြု Book လုပ်မည်
                     </button>
                   </form>
@@ -630,30 +635,59 @@
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
   <!-- Firebase v10 Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script>
     // =========================================================================
-    // 1. FIREBASE CONFIGURATION + LOW-READ CACHE OPTIMIZATION
+    // 1. FIREBASE CONFIGURATION + FAST AUTO-DETECT LONG POLLING
     // =========================================================================
     const firebaseConfig = {
-  apiKey: "AIzaSyBSDvZ8XrVuvD8Pl-Lvfgzddf3ql6huwBw",
-  authDomain: "my-apps-3b25d.firebaseapp.com",
-  projectId: "my-apps-3b25d",
-  storageBucket: "my-apps-3b25d.firebasestorage.app",
-  messagingSenderId: "687230598862",
-  appId: "1:687230598862:web:34991e11cceaca97cdda9f"
-};
+      apiKey: "AIzaSyCnQcsv8TekFkOyOPnb3UWZytPq7zBxLfI",
+      authDomain: "my-apps-a87a3.firebaseapp.com",
+      projectId: "my-apps-a87a3",
+      storageBucket: "my-apps-a87a3.firebasestorage.app",
+      messagingSenderId: "880270085984",
+      appId: "1:880270085984:web:94d1895bd28335abaf1805"
+    };
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
     try {
-      db.settings({ experimentalForceLongPolling: true });
+      db.settings({
+        experimentalAutoDetectLongPolling: true,
+        cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED
+      });
+      db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
     } catch (e) {}
+
+    // Safe Logo Preload via Fetch Blob (Prevents Tainted Canvas on Desktop Chrome)
+    let preloadedTicketLogo = null;
+    (async function preloadLogoSafely() {
+      try {
+        const res = await fetch('logo.png', { cache: 'force-cache' });
+        if (!res.ok) return;
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => { preloadedTicketLogo = img; };
+        img.src = url;
+      } catch (e) {}
+    })();
+
+    function ensureQRiousLoaded() {
+      if (typeof window.QRious !== 'undefined') return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
 
     function normalizeDigits(str) {
       const mmDigits = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
@@ -687,6 +721,11 @@
         badge.style.fontSize = '0.65rem';
         badge.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i>Online`;
         errBanner.classList.add('d-none');
+      } else if (status === 'cached') {
+        badge.className = 'badge bg-info text-dark';
+        badge.style.fontSize = '0.65rem';
+        badge.innerHTML = `<i class="fa-solid fa-bolt me-1"></i>Syncing...`;
+        errBanner.classList.add('d-none');
       } else {
         badge.className = 'badge bg-danger';
         badge.style.fontSize = '0.65rem';
@@ -697,7 +736,7 @@
     }
 
     // =========================================================================
-    // 2. STATE & LOW-READ FETCHERS (WITH SERVER SYNC)
+    // 2. STATE & CACHE-FIRST INSTANT LOADING + BACKGROUND SERVER SYNC
     // =========================================================================
     let busTypesMap = {};
     let allTrips = [];
@@ -718,7 +757,12 @@
       paymentNote: "ငွေလွှဲရာတွင် Note နေရာ၌ မိမိဖုန်းနံပါတ် ထည့်ရေးပေးပါ။"
     };
 
-    const CACHE_TTL_MS = 10 * 60 * 1000;
+    const CACHE_KEYS = {
+      payAcc: 'utt_v5_pay_acc',
+      busTypes: 'utt_v5_bus_types',
+      trips: 'utt_v5_active_trips'
+    };
+    const CACHE_TTL_MS = 15 * 60 * 1000;
     const formatMMK = (num) => Number(num || 0).toLocaleString('en-US') + ' MMK';
 
     function generateAlphanumericCode(prefix, length = 5) {
@@ -730,48 +774,62 @@
       return res;
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
+    window.addEventListener('DOMContentLoaded', () => {
       if (window.location.protocol === 'file:') {
         setDbConnectionStatus('error', 'ဖိုင်ကို ဖုန်းထဲမှ တိုက်ရိုက် (file://) ဖွင့်ထားပါသည်။ GitHub Pages HTTPS Link မှတစ်ဆင့် ဖွင့်ပေးပါ။');
         return;
       }
 
-      renderPaymentAccountBox();
-      await Promise.all([
-        loadPaymentAccountOnce(false),
-        loadBusTypesOnce(false),
-        loadActiveTripsFromServer()
-      ]);
+      // Step 1: Hydrate UI immediately from localStorage in < 10ms (Zero network wait)
+      hydrateFromLocalCache();
+
+      // Step 2: Fetch fresh data from Firestore in parallel in the background
+      syncFreshDataFromServer(false);
     });
 
-    async function syncFreshDataFromServer() {
-      localStorage.removeItem('utt_cache_pay_acc');
-      localStorage.removeItem('utt_cache_bus_types');
-      await Promise.all([
-        loadPaymentAccountOnce(true),
-        loadBusTypesOnce(true),
-        loadActiveTripsFromServer()
-      ]);
-      if (activeTripId) {
-        selectTrip(activeTripId);
-      }
-    }
-
-    async function loadPaymentAccountOnce(forceServer = false) {
+    function hydrateFromLocalCache() {
+      let hasCachedTrips = false;
       try {
-        if (!forceServer) {
-          const cachedRaw = localStorage.getItem('utt_cache_pay_acc');
-          if (cachedRaw) {
-            const parsed = JSON.parse(cachedRaw);
-            if (Date.now() - parsed.ts < CACHE_TTL_MS) {
-              paymentAccountData = { ...paymentAccountData, ...parsed.data };
-              renderPaymentAccountBox();
-              return;
-            }
+        const payRaw = localStorage.getItem(CACHE_KEYS.payAcc);
+        if (payRaw) {
+          const parsed = JSON.parse(payRaw);
+          paymentAccountData = { ...paymentAccountData, ...parsed.data };
+        }
+        renderPaymentAccountBox();
+
+        const btRaw = localStorage.getItem(CACHE_KEYS.busTypes);
+        if (btRaw) {
+          busTypesMap = JSON.parse(btRaw).data || {};
+        }
+
+        const tripsRaw = localStorage.getItem(CACHE_KEYS.trips);
+        if (tripsRaw) {
+          const parsedTrips = JSON.parse(tripsRaw);
+          if (Array.isArray(parsedTrips.data) && parsedTrips.data.length > 0) {
+            allTrips = parsedTrips.data;
+            const routesSet = new Set(allTrips.map(t => `${t.origin} - ${t.destination}`));
+            populateRouteDropdown(Array.from(routesSet));
+            filterTrips();
+            hasCachedTrips = true;
+            setDbConnectionStatus('cached');
           }
         }
-        const doc = await db.collection('app_settings').doc('payment_accounts').get({ source: 'server' });
-        setDbConnectionStatus('connected');
+      } catch (e) {}
+      return hasCachedTrips;
+    }
+
+    async function syncFreshDataFromServer(isManualClick = false) {
+      const syncBtn = document.getElementById('btnHeaderSync');
+      if (syncBtn && isManualClick) {
+        syncBtn.innerHTML = `<i class="fa-solid fa-rotate fa-spin"></i>`;
+      }
+
+      const fetchPay = async () => {
+        if (!isManualClick) {
+          const raw = localStorage.getItem(CACHE_KEYS.payAcc);
+          if (raw && (Date.now() - JSON.parse(raw).ts < CACHE_TTL_MS)) return;
+        }
+        const doc = await db.collection('app_settings').doc('payment_accounts').get();
         if (doc.exists) {
           const d = doc.data();
           paymentAccountData = {
@@ -780,41 +838,24 @@
             accQr: d.accQr || d.kpayQr || "",
             paymentNote: d.paymentNote || "ငွေလွှဲရာတွင် Note နေရာ၌ မိမိဖုန်းနံပါတ် ထည့်ရေးပေးပါ။"
           };
-          localStorage.setItem('utt_cache_pay_acc', JSON.stringify({ ts: Date.now(), data: paymentAccountData }));
+          localStorage.setItem(CACHE_KEYS.payAcc, JSON.stringify({ ts: Date.now(), data: paymentAccountData }));
+          renderPaymentAccountBox();
         }
-        renderPaymentAccountBox();
-      } catch (err) {
-        setDbConnectionStatus('error', err.message);
-      }
-    }
+      };
 
-    async function loadBusTypesOnce(forceServer = false) {
-      try {
-        if (!forceServer) {
-          const cachedRaw = localStorage.getItem('utt_cache_bus_types');
-          if (cachedRaw) {
-            const parsed = JSON.parse(cachedRaw);
-            if (Date.now() - parsed.ts < CACHE_TTL_MS) {
-              busTypesMap = parsed.data;
-              return;
-            }
-          }
+      const fetchBusTypes = async () => {
+        if (!isManualClick) {
+          const raw = localStorage.getItem(CACHE_KEYS.busTypes);
+          if (raw && (Date.now() - JSON.parse(raw).ts < CACHE_TTL_MS)) return;
         }
-        const snap = await db.collection('bus_types').get({ source: 'server' });
-        setDbConnectionStatus('connected');
+        const snap = await db.collection('bus_types').get();
         busTypesMap = {};
         snap.forEach(doc => { busTypesMap[doc.id] = { id: doc.id, ...doc.data() }; });
-        localStorage.setItem('utt_cache_bus_types', JSON.stringify({ ts: Date.now(), data: busTypesMap }));
-      } catch (err) {
-        setDbConnectionStatus('error', err.message);
-      }
-    }
+        localStorage.setItem(CACHE_KEYS.busTypes, JSON.stringify({ ts: Date.now(), data: busTypesMap }));
+      };
 
-    // Always read active trips directly from server so deleted test bookings never show stale seats
-    async function loadActiveTripsFromServer() {
-      try {
-        const snap = await db.collection('trips').where('status', '==', 'active').get({ source: 'server' });
-        setDbConnectionStatus('connected');
+      const fetchTrips = async () => {
+        const snap = await db.collection('trips').where('status', '==', 'active').get();
         allTrips = [];
         const routesSet = new Set();
         snap.forEach(doc => {
@@ -823,10 +864,27 @@
           routesSet.add(`${data.origin} - ${data.destination}`);
         });
         allTrips.sort((a, b) => (a.travelDate || '').localeCompare(b.travelDate || ''));
+        localStorage.setItem(CACHE_KEYS.trips, JSON.stringify({ ts: Date.now(), data: allTrips }));
         populateRouteDropdown(Array.from(routesSet));
         filterTrips();
+      };
+
+      try {
+        await Promise.all([fetchPay(), fetchBusTypes(), fetchTrips()]);
+        setDbConnectionStatus('connected');
+        if (activeTripId && isManualClick) {
+          selectTrip(activeTripId);
+        }
       } catch (err) {
-        setDbConnectionStatus('error', err.message);
+        if (allTrips.length === 0) {
+          setDbConnectionStatus('error', err.message);
+        } else {
+          setDbConnectionStatus('connected');
+        }
+      } finally {
+        if (syncBtn && isManualClick) {
+          syncBtn.innerHTML = `<i class="fa-solid fa-rotate"></i>`;
+        }
       }
     }
 
@@ -857,7 +915,7 @@
     function resetFilters() {
       document.getElementById('filterRoute').value = 'ALL';
       document.getElementById('filterDate').value = '';
-      loadActiveTripsFromServer();
+      syncFreshDataFromServer(true);
     }
 
     function renderTripList() {
@@ -930,6 +988,15 @@
       document.getElementById('seatPlanPlaceholder').classList.add('d-none');
       document.getElementById('seatPlanActiveContainer').classList.remove('d-none');
 
+      // Render cached trip data immediately before network snapshot responds
+      const cachedTrip = allTrips.find(x => x.id === tripId);
+      if (cachedTrip) {
+        activeTripData = cachedTrip;
+        populateBoardingPointsDropdown(activeTripData);
+        renderSeatMap(activeTripData);
+        updateBookingFormUI();
+      }
+
       if (window.innerWidth < 992) {
         document.getElementById('seatPlanColumn').scrollIntoView({ behavior: 'smooth' });
       }
@@ -939,7 +1006,10 @@
         activeTripData = { id: doc.id, ...doc.data() };
 
         const idx = allTrips.findIndex(x => x.id === doc.id);
-        if (idx > -1) allTrips[idx].seats = activeTripData.seats;
+        if (idx > -1) {
+          allTrips[idx] = activeTripData;
+          localStorage.setItem(CACHE_KEYS.trips, JSON.stringify({ ts: Date.now(), data: allTrips }));
+        }
 
         const seatsMap = activeTripData.seats || {};
         selectedSeats = selectedSeats.filter(sNo => !seatsMap[sNo] || seatsMap[sNo].status === 'available');
@@ -1217,7 +1287,7 @@
     }
 
     // =========================================================================
-    // 4. SINGLE UNIFIED ONLINE PAYMENT BOX, QR, COPY & SLIP UPLOAD
+    // 4. SINGLE UNIFIED ONLINE PAYMENT BOX, QR, COPY & SLIP UPLOAD (480px)
     // =========================================================================
     function renderPaymentAccountBox() {
       const nameEl = document.getElementById('transferAccName');
@@ -1284,6 +1354,7 @@
       document.body.removeChild(tempInput);
     }
 
+    // Compressed to 480px width & 0.58 quality for fast upload & fast Admin load
     function handleSlipUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1293,14 +1364,14 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxW = 750;
+          const maxW = 480;
           const scale = img.width > maxW ? (maxW / img.width) : 1;
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          paymentSlipBase64 = canvas.toDataURL('image/jpeg', 0.72);
+          paymentSlipBase64 = canvas.toDataURL('image/jpeg', 0.58);
           document.getElementById('slipPreviewImg').src = paymentSlipBase64;
           document.getElementById('slipPreviewWrapper').classList.remove('d-none');
         };
@@ -1420,18 +1491,16 @@
     }
 
     // =========================================================================
-    // 6. VIEW SWITCHING (ACTIVE NAV HIGHLIGHT) & NATIVE CANVAS JPG TICKET
+    // 6. VIEW SWITCHING & SAFE BLOB JPG E-TICKET GENERATOR
     // =========================================================================
     function switchMainView(view) {
       const isBooking = (view === 'booking');
       document.getElementById('viewBooking').classList.toggle('d-none', !isBooking);
       document.getElementById('viewCheckTicket').classList.toggle('d-none', isBooking);
 
-      // Update Desktop Nav Active State
       document.getElementById('deskNavBooking').classList.toggle('active-nav', isBooking);
       document.getElementById('deskNavCheck').classList.toggle('active-nav', !isBooking);
 
-      // Update Mobile Bottom Nav Active State
       document.getElementById('mobNavBooking').classList.toggle('active-nav', isBooking);
       document.getElementById('mobNavCheck').classList.toggle('active-nav', !isBooking);
 
@@ -1515,7 +1584,7 @@
       }
     }
 
-    function previewCustomerTicket(booking, passenger) {
+    async function previewCustomerTicket(booking, passenger) {
       const tNo = passenger.ticketNo || booking.bookingId;
       currentTicketFilename = `Ticket-${tNo}.jpg`;
       activeTicketPrintData = { booking, passenger, tNo };
@@ -1576,11 +1645,14 @@
         </div>
       `;
 
-      const qrEl = document.getElementById('custQrBox');
-      const qr = new QRious({ value: tNo, size: 160, background: '#ffffff', foreground: '#0f172a', level: 'M' });
-      qrEl.innerHTML = `<img src="${qr.toDataURL('image/png')}" alt="QR Code" style="width:110px;height:110px;display:block;margin:0 auto;">`;
-
       new bootstrap.Modal(document.getElementById('ticketPreviewModal')).show();
+
+      try {
+        await ensureQRiousLoaded();
+        const qrEl = document.getElementById('custQrBox');
+        const qr = new window.QRious({ value: tNo, size: 160, background: '#ffffff', foreground: '#0f172a', level: 'M' });
+        qrEl.innerHTML = `<img src="${qr.toDataURL('image/png')}" alt="QR Code" style="width:110px;height:110px;display:block;margin:0 auto;">`;
+      } catch (e) {}
     }
 
     async function downloadTicketAsJPG() {
@@ -1588,167 +1660,176 @@
       const btn = document.getElementById('btnDownloadJpg');
       btn.disabled = true;
       try {
+        await ensureQRiousLoaded();
         const { booking, passenger, tNo } = activeTicketPrintData;
-        const dataUrl = await renderTicketNativeCanvasJPG(booking, passenger, tNo);
-        const link = document.createElement('a');
-        link.download = currentTicketFilename;
-        link.href = dataUrl;
-        link.click();
+        const canvas = buildTicketCanvasElement(booking, passenger, tNo);
+
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            alert('JPG ဖိုင်ဖန်တီး၍ မရပါ။');
+            return;
+          }
+          const blobUrl = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = currentTicketFilename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        }, 'image/jpeg', 0.95);
+      } catch (err) {
+        alert('JPG ဒေါင်းလုဒ်ဆွဲရာတွင် အခက်အခဲရှိပါသည်: ' + (err.message || err));
       } finally {
         btn.disabled = false;
       }
     }
 
-    function renderTicketNativeCanvasJPG(booking, passenger, tNo) {
-      return new Promise((resolve) => {
-        const W = 800, H = 980;
-        const canvas = document.createElement('canvas');
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext('2d');
+    function buildTicketCanvasElement(booking, passenger, tNo) {
+      const W = 800, H = 980;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
 
-        const drawCanvasContent = (logoImg = null) => {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, W, H);
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 8;
-          ctx.strokeRect(4, 4, W - 8, H - 8);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, W - 8, H - 8);
 
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(8, 8, W - 16, 130);
-          ctx.fillStyle = '#ea580c';
-          ctx.fillRect(8, 134, W - 16, 8);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(8, 8, W - 16, 130);
+      ctx.fillStyle = '#ea580c';
+      ctx.fillRect(8, 134, W - 16, 8);
 
-          let textStartX = 36;
-          if (logoImg) {
-            try {
-              const maxW = 100, maxH = 85;
-              const imgRatio = logoImg.width / logoImg.height;
-              let drawW = maxW, drawH = maxH;
-              if (imgRatio > 1) drawH = maxW / imgRatio;
-              else drawW = maxH * imgRatio;
-              const drawX = 36 + (maxW - drawW) / 2;
-              const drawY = 28 + (maxH - drawH) / 2;
-              ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
-              textStartX = 146;
-            } catch (e) {}
-          }
+      let textStartX = 36;
+      if (preloadedTicketLogo) {
+        try {
+          const maxW = 100, maxH = 85;
+          const imgRatio = preloadedTicketLogo.width / preloadedTicketLogo.height;
+          let drawW = maxW, drawH = maxH;
+          if (imgRatio > 1) drawH = maxW / imgRatio;
+          else drawW = maxH * imgRatio;
+          const drawX = 36 + (maxW - drawW) / 2;
+          const drawY = 28 + (maxH - drawH) / 2;
+          ctx.drawImage(preloadedTicketLogo, drawX, drawY, drawW, drawH);
+          textStartX = 146;
+        } catch (e) {}
+      }
 
-          ctx.fillStyle = '#facc15';
-          ctx.font = 'bold 28px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText('Universal Travels & Tours', textStartX, 62);
-          ctx.fillStyle = '#cbd5e1';
-          ctx.font = '16px sans-serif';
-          ctx.fillText('OFFICIAL BUS E-TICKET', textStartX, 98);
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 28px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText('Universal Travels & Tours', textStartX, 62);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '16px sans-serif';
+      ctx.fillText('OFFICIAL BUS E-TICKET', textStartX, 98);
 
-          ctx.fillStyle = '#22c55e';
-          ctx.fillRect(W - 210, 32, 174, 38);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 18px sans-serif';
-          ctx.fillText('CONFIRMED', W - 178, 57);
-          ctx.fillStyle = '#e2e8f0';
-          ctx.font = 'bold 18px monospace';
-          ctx.fillText(`Booking: ${booking.bookingId}`, W - 210, 102);
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(W - 210, 32, 174, 38);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('CONFIRMED', W - 178, 57);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText(`Booking: ${booking.bookingId}`, W - 210, 102);
 
-          ctx.fillStyle = '#fff7ed';
-          ctx.fillRect(36, 170, W - 72, 130);
-          ctx.strokeStyle = '#ea580c';
-          ctx.lineWidth = 3;
-          ctx.setLineDash([8, 6]);
-          ctx.strokeRect(36, 170, W - 72, 130);
-          ctx.setLineDash([]);
+      ctx.fillStyle = '#fff7ed';
+      ctx.fillRect(36, 170, W - 72, 130);
+      ctx.strokeStyle = '#ea580c';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(36, 170, W - 72, 130);
+      ctx.setLineDash([]);
 
-          ctx.fillStyle = '#64748b';
-          ctx.font = 'bold 16px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText('TICKET NO. (လက်မှတ်နံပါတ်)', 60, 206);
-          ctx.fillStyle = '#c2410c';
-          ctx.font = 'bold 48px monospace';
-          ctx.fillText(tNo, 60, 268);
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 16px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText('TICKET NO. (လက်မှတ်နံပါတ်)', 60, 206);
+      ctx.fillStyle = '#c2410c';
+      ctx.font = 'bold 48px monospace';
+      ctx.fillText(tNo, 60, 268);
 
-          ctx.fillStyle = '#64748b';
-          ctx.font = 'bold 16px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText(passenger.isAisle ? 'SEAT (အလယ်ခုံ)' : 'SEAT NO.', W - 210, 206);
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 54px sans-serif';
-          ctx.fillText(String(passenger.seatNo), W - 190, 272);
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 16px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText(passenger.isAisle ? 'SEAT (အလယ်ခုံ)' : 'SEAT NO.', W - 210, 206);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 54px sans-serif';
+      ctx.fillText(String(passenger.seatNo), W - 190, 272);
 
-          ctx.fillStyle = '#64748b';
-          ctx.font = '18px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText('ခရီးစဉ် (Route)', 36, 350);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '18px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText('ခရီးစဉ် (Route)', 36, 350);
 
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 30px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText(`${booking.origin}  →  ${booking.destination}`, 36, 392);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 30px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText(`${booking.origin}  →  ${booking.destination}`, 36, 392);
 
-          ctx.fillStyle = '#334155';
-          ctx.font = '22px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText(`ရက်စွဲ: ${booking.travelDate}   |   ခရီးစဉ်ကုတ်: ${booking.tripCode}`, 36, 438);
-          ctx.fillText(`ထွက်ချိန်: ${booking.departureTime}   (ရောက်ချိန်: ${booking.arrivalTime})`, 36, 478);
+      ctx.fillStyle = '#334155';
+      ctx.font = '22px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText(`ရက်စွဲ: ${booking.travelDate}   |   ခရီးစဉ်ကုတ်: ${booking.tripCode}`, 36, 438);
+      ctx.fillText(`ထွက်ချိန်: ${booking.departureTime}   (ရောက်ချိန်: ${booking.arrivalTime})`, 36, 478);
 
-          ctx.fillStyle = '#dc2626';
-          ctx.font = 'bold 22px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText(`တက်ရောက်မည့်ဂိတ်: ${booking.boardingPoint || '-'}`, 36, 522);
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 22px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText(`တက်ရောက်မည့်ဂိတ်: ${booking.boardingPoint || '-'}`, 36, 522);
 
-          ctx.strokeStyle = '#cbd5e1';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(36, 555);
-          ctx.lineTo(W - 36, 555);
-          ctx.stroke();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(36, 555);
+      ctx.lineTo(W - 36, 555);
+      ctx.stroke();
 
-          const genderText = passenger.gender === 'M' ? 'ကျား (Male)' : passenger.gender === 'F' ? 'မ (Female)' : 'သံဃာတော်';
-          ctx.fillStyle = '#64748b';
-          ctx.font = '18px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText('ခရီးသည်အမည်:', 36, 600);
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 26px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText(passenger.name || '-', 36, 636);
+      const genderText = passenger.gender === 'M' ? 'ကျား (Male)' : passenger.gender === 'F' ? 'မ (Female)' : 'သံဃာတော်';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '18px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText('ခရီးသည်အမည်:', 36, 600);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 26px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText(passenger.name || '-', 36, 636);
 
-          ctx.fillStyle = '#64748b';
-          ctx.font = '18px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText('မှတ်ပုံတင် (NRC):', 36, 690);
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 24px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText(passenger.nrc || '-', 36, 724);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '18px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText('မှတ်ပုံတင် (NRC):', 36, 690);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 24px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText(passenger.nrc || '-', 36, 724);
 
-          ctx.fillStyle = '#64748b';
-          ctx.font = '18px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText('ဖုန်းနံပါတ် / အမျိုးအစား:', 36, 778);
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 24px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText(`${booking.contactPhone}  (${genderText})`, 36, 812);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '18px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText('ဖုန်းနံပါတ် / အမျိုးအစား:', 36, 778);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 24px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText(`${booking.contactPhone}  (${genderText})`, 36, 812);
 
-          const qr = new QRious({
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(W - 290, 580, 250, 250);
+
+      if (typeof window.QRious !== 'undefined') {
+        try {
+          const qr = new window.QRious({
             value: tNo,
             size: 240,
             background: '#ffffff',
             foreground: '#0f172a',
             level: 'M'
           });
-          ctx.strokeStyle = '#94a3b8';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(W - 290, 580, 250, 250);
           ctx.drawImage(qr.canvas, W - 285, 585, 240, 240);
+        } catch (e) {}
+      }
 
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 20px monospace';
-          ctx.fillText(tNo, W - 235, 862);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText(tNo, W - 235, 862);
 
-          ctx.fillStyle = '#f1f5f9';
-          ctx.fillRect(8, H - 68, W - 16, 60);
-          ctx.fillStyle = '#475569';
-          ctx.font = '17px "Noto Sans Myanmar", sans-serif';
-          ctx.fillText('ကားမထွက်မီ (၃၀) မိနစ်ကြိုတင်၍ သက်ဆိုင်ရာဂိတ်သို့ ရောက်ရှိပေးပါရန် မေတ္တာရပ်ခံအပ်ပါသည်။', 48, H - 30);
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(8, H - 68, W - 16, 60);
+      ctx.fillStyle = '#475569';
+      ctx.font = '17px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText('ကားမထွက်မီ (၃၀) မိနစ်ကြိုတင်၍ သက်ဆိုင်ရာဂိတ်သို့ ရောက်ရှိပေးပါရန် မေတ္တာရပ်ခံအပ်ပါသည်။', 48, H - 30);
 
-          resolve(canvas.toDataURL('image/jpeg', 0.95));
-        };
-
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => drawCanvasContent(img);
-        img.onerror = () => drawCanvasContent(null);
-        img.src = 'logo.png';
-      });
+      return canvas;
     }
   </script>
 </body>
