@@ -63,7 +63,7 @@
       border-color: var(--primary-orange);
       box-shadow: 0 0 0 0.2rem rgba(234, 88, 12, 0.2);
     }
-    /* Header */
+    /* Header & Transparent Logo */
     .admin-header {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       border-bottom: 3px solid var(--primary-orange);
@@ -237,24 +237,32 @@
       justify-content: center;
       text-align: center;
     }
-    /* Manifest Visual Seating Plan Styles */
+    /* Manifest Visual Seating Plan Styles (Expanded & Full Text Wrap) */
+    .manifest-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .manifest-bus-wrapper {
+      min-width: 680px;
       border: 2px solid #1e293b;
       border-radius: 16px;
-      padding: 14px;
+      padding: 16px;
       background: #ffffff;
     }
     .manifest-seat-card {
       border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 6px 8px;
-      min-height: 76px;
+      border-radius: 10px;
+      padding: 8px 9px;
+      min-height: 108px;
       background: #f8fafc;
-      font-size: 0.74rem;
-      line-height: 1.25;
+      font-size: 0.78rem;
+      line-height: 1.35;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
+      word-break: break-word;
+      overflow-wrap: break-word;
     }
     .manifest-seat-card.occupied {
       background: #fff7ed;
@@ -266,20 +274,21 @@
     }
     .manifest-seat-card.aisle-card {
       border-style: dashed;
-      min-height: 68px;
-      font-size: 0.68rem;
+      min-height: 102px;
+      font-size: 0.73rem;
+      padding: 7px 7px;
     }
     .manifest-door-card {
-      border: 1.5px dashed #0284c7;
+      border: 2px dashed #0284c7;
       background: #f0f9ff;
       color: #0369a1;
-      border-radius: 8px;
-      min-height: 76px;
+      border-radius: 10px;
+      min-height: 108px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       text-align: center;
     }
     .toast-container-fixed {
@@ -314,6 +323,9 @@
         top: 0;
         width: 100%;
         box-shadow: none !important;
+      }
+      .manifest-scroll-wrap {
+        overflow: visible !important;
       }
       .no-print { display: none !important; }
     }
@@ -443,7 +455,7 @@
 
         <!-- Active Bookings Card -->
         <div class="card border-0 shadow-sm rounded-4 mb-3">
-          <div class="card-header bg-white py-2.5 py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
               <h6 class="fw-bold mb-0 small"><i class="fa-solid fa-bolt text-warning me-1"></i>လက်ရှိ ဘိုကင်စာရင်းများ</h6>
               <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.72rem;" onclick="reconcileOrphanedSeats(true)" title="Database မှ ဖျက်လိုက်သော ဘိုကင်ခုံများကို ပြန်ဖွင့်ရန်">
@@ -538,12 +550,14 @@
 
           <div id="manifestSummaryBadges" class="row g-2 mb-3 small"></div>
 
-          <!-- Visual Seating Plan Manifest (Name, NRC, Gender inside each seat) -->
+          <!-- Visual Seating Plan Manifest (Name, NRC, Phone, Gender inside each seat) -->
           <div class="mb-4">
             <div class="fw-bold small text-dark mb-2">
               <i class="fa-solid fa-chair text-warning me-1"></i>ထိုင်ခုံအခင်းအကျင်းအလိုက် ခရီးသည်စာရင်း (Seating Plan Manifest)
             </div>
-            <div id="manifestVisualSeatPlan" class="manifest-bus-wrapper"></div>
+            <div class="manifest-scroll-wrap">
+              <div id="manifestVisualSeatPlan" class="manifest-bus-wrapper"></div>
+            </div>
           </div>
 
           <!-- Summary Table for Quick Reference -->
@@ -844,10 +858,9 @@
       <!-- =================================================================== -->
       <div class="tab-pane fade" id="tabScanner">
         <div class="row g-3 justify-content-center">
-          <!-- Primary: Camera QR Scanner -->
           <div class="col-lg-6">
             <div class="card border-0 shadow-sm rounded-4 mb-3">
-              <div class="card-header bg-dark text-white py-2.5 py-2 rounded-top-4 d-flex justify-content-between align-items-center">
+              <div class="card-header bg-dark text-white py-2 rounded-top-4 d-flex justify-content-between align-items-center">
                 <h6 class="mb-0 fw-bold small"><i class="fa-solid fa-camera text-warning me-2"></i>QR Code Scanner ဖြင့် စစ်ဆေးရန်</h6>
                 <div class="d-flex gap-1">
                   <button class="btn btn-sm btn-success fw-semibold" onclick="startCameraScanner()">
@@ -862,9 +875,9 @@
               </div>
             </div>
 
-            <!-- Collapsible Option 2: Manual Check (Collapsed until needed) -->
+            <!-- Collapsible Option 2: Manual Check -->
             <div class="card border-0 shadow-sm rounded-4">
-              <div class="card-header bg-white py-2.5 py-2 rounded-4 d-flex justify-content-between align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#collapseManualBoarding">
+              <div class="card-header bg-white py-2 rounded-4 d-flex justify-content-between align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#collapseManualBoarding">
                 <span class="fw-bold small text-dark">
                   <i class="fa-solid fa-keyboard text-warning me-2"></i>QR ဖတ်မရပါက လက်မှတ်နံပါတ်ဖြင့် စစ်ဆေးရန် (Manual Check)
                 </span>
@@ -960,12 +973,11 @@
               <label class="form-label small fw-semibold mb-1">ငွေပေးချေမှု</label>
               <input type="text" id="mdlPaymentMethod" class="form-control form-control-sm" readonly>
             </div>
-            <!-- Remark Paragraph Field -->
             <div class="col-12 mt-2">
               <label class="form-label small fw-semibold mb-1">
                 <i class="fa-solid fa-comment-dots text-primary me-1"></i>မှတ်ချက် (Remark)
               </label>
-              <textarea id="mdlRemark" class="form-control form-control-sm" rows="3" placeholder="ခရီးသည်နှင့် ပတ်သက်သော မှတ်ချက်များ (ဥပမာ - ကလေးပါသည်၊ ဂိတ်တွင် ငွေထပ်ရှင်းရန်ကျန်၊ ခုံပြောင်းလဲမှု စသည်)..."></textarea>
+              <textarea id="mdlRemark" class="form-control form-control-sm" rows="3" placeholder="ခရီးသည်နှင့် ပတ်သက်သော မှတ်ချက်များ..."></textarea>
             </div>
           </div>
 
@@ -1139,7 +1151,8 @@
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <!-- Firebase v10 Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -1401,12 +1414,10 @@
         renderPassengerManifest();
         populateScannerTicketDropdown();
         updateDashboardKPIs();
-        // Auto-sync orphaned seats if test bookings were deleted directly in Firebase Console
         reconcileOrphanedSeats(false);
       }, err => setDbConnectionStatus('error', err.message));
     }
 
-    // Fix: Free seats in `trips` if corresponding `bookings` doc was deleted from Firebase Console
     async function reconcileOrphanedSeats(showAlert = false) {
       const validBookingMap = {};
       bookings.forEach(b => {
@@ -2045,7 +2056,7 @@
     }
 
     // =========================================================================
-    // 6. PASSENGER MANIFEST (VISUAL SEATING PLAN + TABLE + PRINT & PDF)
+    // 6. PASSENGER MANIFEST (EXPANDED SEATING PLAN + PHONE + DIRECT PDF)
     // =========================================================================
     function populateManifestDropdown() {
       const sel = document.getElementById('manifestTripSelect');
@@ -2109,7 +2120,6 @@
         <div class="col-4"><div class="p-2 border rounded bg-light text-center">ခုံအလွတ်: <strong>${Math.max(0, totalSeats - seatRows.length)}</strong></div></div>
       `;
 
-      // Render Visual Seating Plan Manifest
       renderManifestVisualPlan(trip, seatPassengerMap);
 
       if (seatRows.length === 0) {
@@ -2159,7 +2169,7 @@
 
       const colWidths = [];
       for (let c = 1; c <= totalCols; c++) {
-        colWidths.push(c === aisleCol ? '0.88fr' : '1fr');
+        colWidths.push(c === aisleCol ? '0.95fr' : '1fr');
       }
       const gridTemplate = colWidths.join(' ');
 
@@ -2168,10 +2178,10 @@
       const hasRearDoor = (doorSystem === 'FRONT_REAR');
 
       let html = `
-        <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom small fw-bold">
+        <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom small fw-bold">
           ${steering === 'LHD'
-            ? `<span class="badge bg-dark">ယာဉ်မောင်း (ဘယ်မောင်း)</span>${hasFrontDoor ? `<span class="badge bg-info text-dark">အရှေ့တံခါးပေါက်</span>` : `<span></span>`}`
-            : `${hasFrontDoor ? `<span class="badge bg-info text-dark">အရှေ့တံခါးပေါက်</span>` : `<span></span>`}<span class="badge bg-dark">ယာဉ်မောင်း (ညာမောင်း)</span>`
+            ? `<span class="badge bg-dark px-2 py-1">ယာဉ်မောင်း (ဘယ်မောင်း)</span>${hasFrontDoor ? `<span class="badge bg-info text-dark px-2 py-1">အရှေ့တံခါးပေါက်</span>` : `<span></span>`}`
+            : `${hasFrontDoor ? `<span class="badge bg-info text-dark px-2 py-1">အရှေ့တံခါးပေါက်</span>` : `<span></span>`}<span class="badge bg-dark px-2 py-1">ယာဉ်မောင်း (ညာမောင်း)</span>`
           }
         </div>
       `;
@@ -2181,23 +2191,27 @@
         if (!p) {
           return `
             <div class="manifest-seat-card ${isAisle ? 'aisle-card' : ''}">
-              <div class="d-flex justify-content-between">
-                <strong class="text-secondary">${seatNo}</strong>
-                <span class="text-muted" style="font-size:0.65rem;">အလွတ်</span>
+              <div class="d-flex justify-content-between align-items-center border-bottom pb-1 mb-1">
+                <strong class="text-secondary fs-6">${seatNo}</strong>
+                <span class="text-muted" style="font-size:0.68rem;">ခုံအလွတ်</span>
               </div>
-              <div class="text-muted" style="font-size:0.65rem;">-</div>
+              <div class="text-muted mt-1" style="font-size:0.7rem;">-</div>
             </div>
           `;
         }
         const statusCls = p.paymentStatus === 'paid' ? 'paid-seat' : 'occupied';
+        const genderBadgeCls = p.gender === 'ကျား' ? 'bg-primary' : p.gender === 'မ' ? 'bg-danger' : 'bg-warning text-dark';
         return `
           <div class="manifest-seat-card ${statusCls} ${isAisle ? 'aisle-card' : ''}">
             <div class="d-flex justify-content-between align-items-center border-bottom pb-1 mb-1">
-              <strong class="text-dark">${seatNo}</strong>
-              <span class="badge ${p.gender === 'ကျား' ? 'bg-primary' : p.gender === 'မ' ? 'bg-danger' : 'bg-warning text-dark'}" style="font-size:0.62rem;">${p.gender}</span>
+              <strong class="text-dark" style="font-size:0.85rem;">${seatNo}</strong>
+              <span class="badge ${genderBadgeCls}" style="font-size:0.65rem;">${p.gender}</span>
             </div>
-            <div class="fw-bold text-dark text-truncate" title="${p.name}">${p.name}</div>
-            <div class="text-secondary text-truncate" style="font-size:0.66rem;" title="${p.nrc}">${p.nrc}</div>
+            <div class="fw-bold text-dark mb-0.5">${p.name}</div>
+            <div class="text-secondary" style="font-size:0.7rem;">${p.nrc || '-'}</div>
+            <div class="text-primary fw-semibold mt-0.5" style="font-size:0.72rem;">
+              <i class="fa-solid fa-phone me-1" style="font-size:0.62rem;"></i>${p.phone || '-'}
+            </div>
           </div>
         `;
       };
@@ -2213,7 +2227,7 @@
         const isLastFullRow = backRowFull && remaining === (seatsPerStandardRow + 1);
         const isMidDoorRow = (hasMidDoor && currentRowNum === midDoorRow);
 
-        html += `<div style="display:grid;grid-template-columns:${gridTemplate};gap:6px;margin-bottom:6px;align-items:stretch;">`;
+        html += `<div style="display:grid;grid-template-columns:${gridTemplate};gap:8px;margin-bottom:8px;align-items:stretch;">`;
 
         let colSeatIdx = 1;
         for (let c = 1; c <= totalCols; c++) {
@@ -2261,8 +2275,8 @@
       }
 
       if (hasRearDoor) {
-        const doorHtml = `<span class="badge bg-info text-dark">အနောက်တံခါးပေါက်</span>`;
-        const wcHtml = hasToilet ? `<span class="badge bg-secondary">သန့်စင်ခန်း (WC)</span>` : `<span></span>`;
+        const doorHtml = `<span class="badge bg-info text-dark px-2 py-1">အနောက်တံခါးပေါက်</span>`;
+        const wcHtml = hasToilet ? `<span class="badge bg-secondary px-2 py-1">သန့်စင်ခန်း (WC)</span>` : `<span></span>`;
         html += `<div class="d-flex justify-content-between pt-2 mt-2 border-top">
           ${doorSide === 'LEFT' ? (doorHtml + wcHtml) : (wcHtml + doorHtml)}
         </div>`;
@@ -2280,17 +2294,65 @@
       btn.disabled = true;
       btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> PDF ထုတ်နေသည်...`;
 
+      const sourceEl = document.getElementById('manifestPrintArea');
+      const cloneWrapper = document.createElement('div');
+      cloneWrapper.style.position = 'fixed';
+      cloneWrapper.style.left = '-9999px';
+      cloneWrapper.style.top = '0';
+      cloneWrapper.style.width = '820px';
+      cloneWrapper.style.background = '#ffffff';
+      cloneWrapper.style.padding = '16px';
+      cloneWrapper.style.zIndex = '-1';
+
+      const clonedContent = sourceEl.cloneNode(true);
+      clonedContent.style.width = '100%';
+      clonedContent.style.boxShadow = 'none';
+      const scrollWrap = clonedContent.querySelector('.manifest-scroll-wrap');
+      if (scrollWrap) {
+        scrollWrap.style.overflow = 'visible';
+      }
+      cloneWrapper.appendChild(clonedContent);
+      document.body.appendChild(cloneWrapper);
+
       try {
-        const element = document.getElementById('manifestPrintArea');
-        const opt = {
-          margin: [8, 8, 8, 8],
-          filename: `Manifest-${trip.tripCode}-${trip.travelDate}.pdf`,
-          image: { type: 'jpeg', quality: 0.96 },
-          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-        await html2pdf().set(opt).from(element).save();
+        await new Promise(r => setTimeout(r, 200));
+        const canvas = await html2canvas(cloneWrapper, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#ffffff',
+          width: 820
+        });
+
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 8;
+        const usableWidth = pageWidth - margin * 2;
+        const usableHeight = pageHeight - margin * 2;
+
+        const imgHeight = (canvas.height * usableWidth) / canvas.width;
+        let heightLeft = imgHeight;
+        let position = margin;
+
+        pdf.addImage(imgData, 'JPEG', margin, position, usableWidth, imgHeight);
+        heightLeft -= usableHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight + margin;
+          pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', margin, position, usableWidth, imgHeight);
+          heightLeft -= usableHeight;
+        }
+
+        pdf.save(`Manifest-${trip.tripCode}-${trip.travelDate}.pdf`);
+      } catch (err) {
+        alert('PDF ထုတ်ရာတွင် အခက်အခဲရှိပါသည်: ' + err.message);
       } finally {
+        document.body.removeChild(cloneWrapper);
         btn.disabled = false;
         btn.innerHTML = `<i class="fa-solid fa-file-pdf me-1"></i> PDF ဒေါင်းလုဒ်ဆွဲရန်`;
       }
