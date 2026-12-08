@@ -1,4 +1,4 @@
-const CACHE_NAME = 'utt-bus-v6';
+const CACHE_NAME = 'utt-bus-v7';
 
 const STATIC_HOSTS = [
   'cdn.jsdelivr.net',
@@ -16,7 +16,6 @@ const CORE_ASSETS = [
   './manifest.json',
   './admin-manifest.json',
   './logo.png',
-  './app-icon.png',
   './icon.png'
 ];
 
@@ -38,10 +37,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-
   const url = new URL(event.request.url);
 
-  // Skip Firestore API & real-time database requests
   if (
     url.hostname.includes('firestore.googleapis.com') ||
     (url.hostname.includes('googleapis.com') && url.pathname.includes('/google.firestore'))
@@ -49,7 +46,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First for HTML & Manifest so updates appear promptly
   if (
     url.pathname.endsWith('.html') ||
     url.pathname.endsWith('/') ||
@@ -69,7 +65,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-While-Revalidate for CDNs, fonts, and images
   if (
     STATIC_HOSTS.includes(url.hostname) ||
     url.pathname.endsWith('.png') ||
