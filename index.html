@@ -29,18 +29,77 @@
       font-family: 'Noto Sans Myanmar', sans-serif;
       background-color: #f1f5f9;
       color: #1e293b;
-      padding-bottom: 60px;
+      padding-bottom: 84px;
     }
     .navbar-brand-header {
       background: linear-gradient(135deg, var(--dark-slate) 0%, #1e293b 100%);
-      border-bottom: 4px solid var(--primary-orange);
+      border-bottom: 3px solid var(--primary-orange);
       color: white;
     }
     .brand-logo-img {
-      height: 44px;
+      height: 42px;
       width: auto;
       object-fit: contain;
       background: transparent;
+    }
+    /* Prominent Navigation Buttons (Desktop & Mobile) */
+    .top-nav-pill {
+      border-radius: 10px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border: 1.5px solid rgba(255,255,255,0.22);
+      color: #cbd5e1;
+      background: rgba(255,255,255,0.06);
+      transition: all 0.2s ease;
+    }
+    .top-nav-pill:hover {
+      color: #ffffff;
+      border-color: rgba(255,255,255,0.45);
+    }
+    .top-nav-pill.active-nav {
+      background-color: var(--primary-orange) !important;
+      border-color: #fb923c !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.45);
+    }
+    /* Fixed Mobile Bottom Navigation Bar */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border-top: 2px solid var(--primary-orange);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 1040;
+      box-shadow: 0 -4px 18px rgba(0,0,0,0.22);
+      gap: 8px;
+    }
+    .mobile-nav-btn {
+      background: transparent;
+      border: 1.5px solid transparent;
+      color: #94a3b8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      flex: 1;
+      transition: all 0.2s ease;
+    }
+    .mobile-nav-btn i {
+      font-size: 1.05rem;
+    }
+    .mobile-nav-btn.active-nav {
+      background-color: var(--primary-orange);
+      border-color: #fb923c;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.4);
     }
     .btn-orange {
       background-color: var(--primary-orange);
@@ -54,7 +113,7 @@
     }
     .trip-card {
       border: 2px solid transparent;
-      border-radius: 12px;
+      border-radius: 14px;
       transition: all 0.2s ease;
       cursor: pointer;
       background: #fff;
@@ -68,7 +127,7 @@
       border-color: var(--primary-orange);
       background-color: #fff7ed;
     }
-    /* Bus Chassis & Custom Seating Map (Exact Match with Admin Preview) */
+    /* Bus Chassis & Custom Seating Map (Exact Match with Admin Setup) */
     .bus-chassis {
       max-width: 400px;
       margin: 0 auto;
@@ -250,10 +309,10 @@
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Top Header -->
   <nav class="navbar navbar-expand-lg navbar-brand-header py-2 shadow-sm sticky-top">
     <div class="container">
-      <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" href="#">
+      <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" href="#" onclick="switchMainView('booking')">
         <img src="logo.png" alt="Universal Travels & Tours" class="brand-logo-img" onerror="this.style.display='none'; document.getElementById('fallbackHeaderIcon').classList.remove('d-none');">
         <i id="fallbackHeaderIcon" class="fa-solid fa-bus-simple text-warning fs-3 d-none"></i>
         <div>
@@ -265,14 +324,21 @@
           </div>
         </div>
       </a>
-      <div class="d-flex flex-wrap gap-1 mt-2 mt-lg-0">
-        <button class="btn btn-sm btn-outline-light" onclick="switchMainView('booking')">
-          <i class="fa-solid fa-chair me-1"></i> ခုံရွေးရန်
+
+      <!-- Desktop Navigation + Sync & Install -->
+      <div class="d-flex align-items-center gap-2">
+        <div class="d-none d-md-flex gap-2">
+          <button id="deskNavBooking" class="btn btn-sm top-nav-pill active-nav" onclick="switchMainView('booking')">
+            <i class="fa-solid fa-chair me-1"></i> ခုံရွေးရန်
+          </button>
+          <button id="deskNavCheck" class="btn btn-sm top-nav-pill" onclick="switchMainView('check')">
+            <i class="fa-solid fa-ticket me-1"></i> လက်မှတ်စစ်/ထုတ်ရန်
+          </button>
+        </div>
+        <button class="btn btn-sm btn-outline-light px-2 py-1" onclick="syncFreshDataFromServer()" title="နောက်ဆုံးအခြေအနေ ပြန်စစ်ရန်">
+          <i class="fa-solid fa-rotate"></i>
         </button>
-        <button class="btn btn-sm btn-warning fw-semibold" onclick="switchMainView('check')">
-          <i class="fa-solid fa-ticket me-1"></i> လက်မှတ်စစ်/ထုတ်ရန်
-        </button>
-        <button id="btnInstallPwa" class="btn btn-sm btn-light fw-semibold" onclick="triggerPwaInstall()" title="ဖုန်းတွင် App အဖြစ် Install လုပ်ရန်">
+        <button id="btnInstallPwa" class="btn btn-sm btn-light fw-semibold px-2 py-1" onclick="triggerPwaInstall()" title="ဖုန်းတွင် App အဖြစ် Install လုပ်ရန်">
           <i class="fa-solid fa-mobile-screen-button"></i> <span class="d-none d-sm-inline">Install App</span>
         </button>
       </div>
@@ -405,28 +471,17 @@
                       </div>
                     </div>
 
-                    <!-- Boarding Point & Payment Method -->
-                    <div class="row g-2 g-md-3 mb-3">
-                      <div class="col-md-6">
-                        <label class="form-label small fw-semibold"><i class="fa-solid fa-location-dot text-danger me-1"></i>ကားပေါ်တက်မည့် ဂိတ်ခွဲ (Boarding Point) <span class="text-danger">*</span></label>
-                        <select id="custBoardingPoint" class="form-select" required></select>
-                      </div>
-                      <div class="col-md-6">
-                        <label class="form-label small fw-semibold"><i class="fa-solid fa-wallet text-primary me-1"></i>ငွေပေးချေမည့် နည်းလမ်း</label>
-                        <select id="custPaymentMethod" class="form-select" onchange="toggleSlipSection()">
-                          <option value="KBZPay (KPay)">KBZPay (KPay) ဖြင့် လွှဲမည်</option>
-                          <option value="WavePay">WavePay ဖြင့် လွှဲမည်</option>
-                          <option value="AYA / CB Pay">AYA Pay / CB Pay ဖြင့် လွှဲမည်</option>
-                          <option value="Cash at Gate">ဂိတ်တွင် ငွေသားပေးချေမည်</option>
-                        </select>
-                      </div>
+                    <!-- Boarding Point Selection (Full Width) -->
+                    <div class="mb-3">
+                      <label class="form-label small fw-semibold"><i class="fa-solid fa-location-dot text-danger me-1"></i>ကားပေါ်တက်မည့် ဂိတ်ခွဲ (Boarding Point) <span class="text-danger">*</span></label>
+                      <select id="custBoardingPoint" class="form-select" required></select>
                     </div>
 
-                    <!-- KPay / WavePay Account Display + QR Code + Save QR + Copy + Slip Upload -->
+                    <!-- Unified Online Payment Display (Single Phone + QR + Save QR + Copy + Slip Upload) -->
                     <div id="paymentSlipBox" class="p-3 bg-light border rounded-3 mb-3">
                       <div id="transferAccountDisplay" class="p-3 mb-3 rounded-3 border border-warning" style="background-color: #fff7ed;">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                          <span class="badge bg-dark" id="transferMethodBadge">KBZPay (KPay)</span>
+                          <span class="badge bg-dark">Online Payment (KPay / WavePay)</span>
                           <small class="text-danger fw-semibold">ငွေလွှဲပေးပို့ရမည့် အကောင့်</small>
                         </div>
                         <div class="fw-bold text-dark fs-6 mt-1" id="transferAccName">Universal Travels & Tours</div>
@@ -434,7 +489,7 @@
                         <!-- Phone Number + Copy Button -->
                         <div class="d-flex align-items-center justify-content-between bg-white p-2 rounded border mt-2">
                           <div>
-                            <small class="text-muted d-block" style="font-size:0.7rem;">ဖုန်းနံပါတ် / Account No.</small>
+                            <small class="text-muted d-block" style="font-size:0.7rem;">ငွေလွှဲဖုန်းနံပါတ် (KPay / WavePay)</small>
                             <strong class="fs-5 font-monospace text-primary" id="transferAccPhone">09123456789</strong>
                           </div>
                           <button type="button" id="btnCopyAccPhone" class="btn btn-sm btn-outline-dark fw-semibold px-3" onclick="copyTransferPhone()">
@@ -478,7 +533,7 @@
                       <div id="perSeatInputContainer" class="d-flex flex-column gap-2"></div>
                     </div>
 
-                    <button type="submit" id="btnSubmitBooking" class="btn btn-orange w-100 py-2 fs-6 shadow-sm">
+                    <button type="submit" id="btnSubmitBooking" class="btn btn-orange w-100 py-2.5 py-2 fs-6 shadow-sm rounded-3">
                       <i class="fa-solid fa-paper-plane me-2"></i> ခုံနေရာ အတည်ပြု Book လုပ်မည်
                     </button>
                   </form>
@@ -510,6 +565,18 @@
     </div>
 
   </div>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR (WITH CLEAR ACTIVE HIGHLIGHT) -->
+  <nav class="mobile-bottom-nav d-md-none">
+    <button type="button" id="mobNavBooking" class="mobile-nav-btn active-nav" onclick="switchMainView('booking')">
+      <i class="fa-solid fa-chair"></i>
+      <span>ခုံရွေးရန်</span>
+    </button>
+    <button type="button" id="mobNavCheck" class="mobile-nav-btn" onclick="switchMainView('check')">
+      <i class="fa-solid fa-ticket"></i>
+      <span>လက်မှတ်စစ်/ထုတ်ရန်</span>
+    </button>
+  </nav>
 
   <!-- Modal for JPG Ticket Preview & Download -->
   <div class="modal fade" id="ticketPreviewModal" tabindex="-1">
@@ -573,20 +640,19 @@
     // 1. FIREBASE CONFIGURATION + LOW-READ CACHE OPTIMIZATION
     // =========================================================================
     const firebaseConfig = {
-  apiKey: "AIzaSyBSDvZ8XrVuvD8Pl-Lvfgzddf3ql6huwBw",
-  authDomain: "my-apps-3b25d.firebaseapp.com",
-  projectId: "my-apps-3b25d",
-  storageBucket: "my-apps-3b25d.firebasestorage.app",
-  messagingSenderId: "687230598862",
-  appId: "1:687230598862:web:34991e11cceaca97cdda9f"
-};
+      apiKey: "AIzaSyCnQcsv8TekFkOyOPnb3UWZytPq7zBxLfI",
+      authDomain: "my-apps-a87a3.firebaseapp.com",
+      projectId: "my-apps-a87a3",
+      storageBucket: "my-apps-a87a3.firebasestorage.app",
+      messagingSenderId: "880270085984",
+      appId: "1:880270085984:web:94d1895bd28335abaf1805"
+    };
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
     try {
       db.settings({ experimentalForceLongPolling: true });
-      db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
     } catch (e) {}
 
     function normalizeDigits(str) {
@@ -631,7 +697,7 @@
     }
 
     // =========================================================================
-    // 2. STATE & LOW-READ ONE-TIME FETCHERS (WITH LOCAL CACHE)
+    // 2. STATE & LOW-READ FETCHERS (WITH SERVER SYNC)
     // =========================================================================
     let busTypesMap = {};
     let allTrips = [];
@@ -640,25 +706,19 @@
     let activeTripData = null;
     let activeTripUnsubscribe = null;
     let selectedSeats = [];
-    let seatMetaMap = {}; // Maps seatNo -> { isAisle, price }
+    let seatMetaMap = {};
     let currentTicketFilename = "UTT-Ticket.jpg";
     let paymentSlipBase64 = "";
     let activeTicketPrintData = null;
 
-    let paymentAccountsData = {
-      kpayName: "Universal Travels & Tours",
-      kpayPhone: "09123456789",
-      kpayQr: "",
-      waveName: "Universal Travels & Tours",
-      wavePhone: "09123456789",
-      waveQr: "",
-      bankName: "Universal Travels & Tours (AYA / CB Pay)",
-      bankPhone: "09123456789",
-      bankQr: "",
+    let paymentAccountData = {
+      accName: "Universal Travels & Tours",
+      accPhone: "09123456789",
+      accQr: "",
       paymentNote: "ငွေလွှဲရာတွင် Note နေရာ၌ မိမိဖုန်းနံပါတ် ထည့်ရေးပေးပါ။"
     };
 
-    const CACHE_TTL_MS = 15 * 60 * 1000;
+    const CACHE_TTL_MS = 10 * 60 * 1000;
     const formatMMK = (num) => Number(num || 0).toLocaleString('en-US') + ' MMK';
 
     function generateAlphanumericCode(prefix, length = 5) {
@@ -676,48 +736,71 @@
         return;
       }
 
-      toggleSlipSection();
+      renderPaymentAccountBox();
       await Promise.all([
-        loadPaymentAccountsOnce(),
-        loadBusTypesOnce(),
-        loadActiveTripsOnce()
+        loadPaymentAccountOnce(false),
+        loadBusTypesOnce(false),
+        loadActiveTripsFromServer()
       ]);
     });
 
-    async function loadPaymentAccountsOnce() {
+    async function syncFreshDataFromServer() {
+      localStorage.removeItem('utt_cache_pay_acc');
+      localStorage.removeItem('utt_cache_bus_types');
+      await Promise.all([
+        loadPaymentAccountOnce(true),
+        loadBusTypesOnce(true),
+        loadActiveTripsFromServer()
+      ]);
+      if (activeTripId) {
+        selectTrip(activeTripId);
+      }
+    }
+
+    async function loadPaymentAccountOnce(forceServer = false) {
       try {
-        const cachedRaw = localStorage.getItem('utt_cache_pay_acc');
-        if (cachedRaw) {
-          const parsed = JSON.parse(cachedRaw);
-          if (Date.now() - parsed.ts < CACHE_TTL_MS) {
-            paymentAccountsData = { ...paymentAccountsData, ...parsed.data };
-            toggleSlipSection();
-            return;
+        if (!forceServer) {
+          const cachedRaw = localStorage.getItem('utt_cache_pay_acc');
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw);
+            if (Date.now() - parsed.ts < CACHE_TTL_MS) {
+              paymentAccountData = { ...paymentAccountData, ...parsed.data };
+              renderPaymentAccountBox();
+              return;
+            }
           }
         }
-        const doc = await db.collection('app_settings').doc('payment_accounts').get();
+        const doc = await db.collection('app_settings').doc('payment_accounts').get({ source: 'server' });
         setDbConnectionStatus('connected');
         if (doc.exists) {
-          paymentAccountsData = { ...paymentAccountsData, ...doc.data() };
-          localStorage.setItem('utt_cache_pay_acc', JSON.stringify({ ts: Date.now(), data: doc.data() }));
+          const d = doc.data();
+          paymentAccountData = {
+            accName: d.accName || d.kpayName || "Universal Travels & Tours",
+            accPhone: d.accPhone || d.kpayPhone || "09123456789",
+            accQr: d.accQr || d.kpayQr || "",
+            paymentNote: d.paymentNote || "ငွေလွှဲရာတွင် Note နေရာ၌ မိမိဖုန်းနံပါတ် ထည့်ရေးပေးပါ။"
+          };
+          localStorage.setItem('utt_cache_pay_acc', JSON.stringify({ ts: Date.now(), data: paymentAccountData }));
         }
-        toggleSlipSection();
+        renderPaymentAccountBox();
       } catch (err) {
         setDbConnectionStatus('error', err.message);
       }
     }
 
-    async function loadBusTypesOnce() {
+    async function loadBusTypesOnce(forceServer = false) {
       try {
-        const cachedRaw = localStorage.getItem('utt_cache_bus_types');
-        if (cachedRaw) {
-          const parsed = JSON.parse(cachedRaw);
-          if (Date.now() - parsed.ts < CACHE_TTL_MS) {
-            busTypesMap = parsed.data;
-            return;
+        if (!forceServer) {
+          const cachedRaw = localStorage.getItem('utt_cache_bus_types');
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw);
+            if (Date.now() - parsed.ts < CACHE_TTL_MS) {
+              busTypesMap = parsed.data;
+              return;
+            }
           }
         }
-        const snap = await db.collection('bus_types').get();
+        const snap = await db.collection('bus_types').get({ source: 'server' });
         setDbConnectionStatus('connected');
         busTypesMap = {};
         snap.forEach(doc => { busTypesMap[doc.id] = { id: doc.id, ...doc.data() }; });
@@ -727,9 +810,10 @@
       }
     }
 
-    async function loadActiveTripsOnce() {
+    // Always read active trips directly from server so deleted test bookings never show stale seats
+    async function loadActiveTripsFromServer() {
       try {
-        const snap = await db.collection('trips').where('status', '==', 'active').get();
+        const snap = await db.collection('trips').where('status', '==', 'active').get({ source: 'server' });
         setDbConnectionStatus('connected');
         allTrips = [];
         const routesSet = new Set();
@@ -773,7 +857,7 @@
     function resetFilters() {
       document.getElementById('filterRoute').value = 'ALL';
       document.getElementById('filterDate').value = '';
-      loadActiveTripsOnce();
+      loadActiveTripsFromServer();
     }
 
     function renderTripList() {
@@ -850,7 +934,7 @@
         document.getElementById('seatPlanColumn').scrollIntoView({ behavior: 'smooth' });
       }
 
-      activeTripUnsubscribe = db.collection('trips').doc(tripId).onSnapshot(doc => {
+      activeTripUnsubscribe = db.collection('trips').doc(tripId).onSnapshot({ includeMetadataChanges: false }, doc => {
         if (!doc.exists) return;
         activeTripData = { id: doc.id, ...doc.data() };
 
@@ -863,6 +947,7 @@
         populateBoardingPointsDropdown(activeTripData);
         renderSeatMap(activeTripData);
         updateBookingFormUI();
+        renderTripList();
       }, err => setDbConnectionStatus('error', err.message));
     }
 
@@ -904,7 +989,6 @@
       document.getElementById('activeTripRoute').textContent = `${trip.origin} → ${trip.destination} (${trip.travelDate})`;
       document.getElementById('activeTripTime').textContent = `${trip.departureTime} - ${trip.arrivalTime}`;
 
-      // Show/Hide Aisle Seat Legend & Price Info
       document.getElementById('legendAisleSeatItem').classList.toggle('d-none', !config.hasAisleSeats);
       const priceBanner = document.getElementById('activeTripPriceBanner');
       if (config.hasAisleSeats && aislePrice !== stdPrice) {
@@ -1090,7 +1174,7 @@
         return;
       }
       formSec.classList.remove('d-none');
-      toggleSlipSection();
+      renderPaymentAccountBox();
 
       const stdPrice = Number(activeTripData.price || 0);
       let totalAmt = 0;
@@ -1133,62 +1217,37 @@
     }
 
     // =========================================================================
-    // 4. PAYMENT QR, COPY & SLIP UPLOAD
+    // 4. SINGLE UNIFIED ONLINE PAYMENT BOX, QR, COPY & SLIP UPLOAD
     // =========================================================================
-    function toggleSlipSection() {
-      const methodEl = document.getElementById('custPaymentMethod');
-      const slipBox = document.getElementById('paymentSlipBox');
-      if (!methodEl || !slipBox) return;
-
-      const method = methodEl.value;
-      if (method === 'Cash at Gate') {
-        slipBox.classList.add('d-none');
-        return;
-      }
-      slipBox.classList.remove('d-none');
-
-      const badgeEl = document.getElementById('transferMethodBadge');
+    function renderPaymentAccountBox() {
       const nameEl = document.getElementById('transferAccName');
       const phoneEl = document.getElementById('transferAccPhone');
       const noteEl = document.getElementById('transferAccNote');
       const qrSec = document.getElementById('transferQrSection');
       const qrImg = document.getElementById('transferQrImg');
 
-      badgeEl.textContent = method;
-      let activeQrData = "";
+      if (!nameEl || !phoneEl) return;
 
-      if (method.includes('KBZPay')) {
-        nameEl.textContent = paymentAccountsData.kpayName || '-';
-        phoneEl.textContent = paymentAccountsData.kpayPhone || '-';
-        activeQrData = paymentAccountsData.kpayQr || "";
-      } else if (method.includes('WavePay')) {
-        nameEl.textContent = paymentAccountsData.waveName || '-';
-        phoneEl.textContent = paymentAccountsData.wavePhone || '-';
-        activeQrData = paymentAccountsData.waveQr || "";
-      } else {
-        nameEl.textContent = paymentAccountsData.bankName || '-';
-        phoneEl.textContent = paymentAccountsData.bankPhone || '-';
-        activeQrData = paymentAccountsData.bankQr || "";
-      }
+      nameEl.textContent = paymentAccountData.accName || 'Universal Travels & Tours';
+      phoneEl.textContent = paymentAccountData.accPhone || '-';
 
-      if (activeQrData) {
-        qrImg.src = activeQrData;
+      if (paymentAccountData.accQr) {
+        qrImg.src = paymentAccountData.accQr;
         qrSec.classList.remove('d-none');
       } else {
-        qrImg.src = "";
+        qrImg.src = '';
         qrSec.classList.add('d-none');
       }
 
-      noteEl.innerHTML = `<i class="fa-solid fa-circle-info text-warning me-1"></i>${paymentAccountsData.paymentNote || ''}`;
+      noteEl.innerHTML = `<i class="fa-solid fa-circle-info text-warning me-1"></i>${paymentAccountData.paymentNote || ''}`;
     }
 
     function downloadPaymentQrImage() {
       const qrSrc = document.getElementById('transferQrImg').src;
-      const method = document.getElementById('custPaymentMethod').value.replace(/[^A-Za-z0-9]/g, '');
       if (!qrSrc) return;
       const link = document.createElement('a');
       link.href = qrSrc;
-      link.download = `UTT-${method}-QR.jpg`;
+      link.download = 'UTT-Payment-QR.jpg';
       link.click();
     }
 
@@ -1267,7 +1326,6 @@
       const contactPhone = normalizeDigits(document.getElementById('custPhone').value.trim());
       const contactNrc = document.getElementById('custNrc').value.trim();
       const boardingPoint = document.getElementById('custBoardingPoint').value;
-      const paymentMethod = document.getElementById('custPaymentMethod').value;
 
       const btn = document.getElementById('btnSubmitBooking');
       btn.disabled = true;
@@ -1333,12 +1391,13 @@
             departureTime: activeTripData.departureTime,
             arrivalTime: activeTripData.arrivalTime,
             boardingPoint,
-            paymentMethod,
+            paymentMethod: 'Online Payment',
             paymentSlip: paymentSlipBase64 || null,
             contactName,
             contactPhone,
             contactNrc,
             paymentStatus: 'pending',
+            remark: '',
             totalAmount: computedTotalAmount,
             createdAt: new Date().toISOString(),
             isNotified: false,
@@ -1351,7 +1410,7 @@
         document.getElementById('customerBookingForm').reset();
         updateBookingFormUI();
         renderTripList();
-        alert(`ဘိုကင်တင်ခြင်း အောင်မြင်ပါသည်!\nသင်၏ Booking No. မှာ: ${bookingCode} ဖြစ်ပါသည်။\nမကြာမီ Universal Travels & Tours မှ ဖုန်းဆက်သွယ်၍ အတည်ပြုပေးပါမည်။`);
+        alert(`ဘိုကင်တင်ခြင်း အောင်မြင်ပါသည်!\nသင်၏ Booking No. မှာ: ${bookingCode} ဖြစ်ပါသည်။\nမကြာမီ Universal Travels & Tours မှ အတည်ပြုပေးပါမည်။`);
       } catch (err) {
         alert(err.message || "ဘိုကင်တင်ရာတွင် အမှားအယွင်းရှိနေပါသည်။");
       } finally {
@@ -1361,14 +1420,28 @@
     }
 
     // =========================================================================
-    // 6. CHECK MY TICKET & NATIVE CANVAS JPG GENERATOR (WITH ASPECT-RATIO LOGO)
+    // 6. VIEW SWITCHING (ACTIVE NAV HIGHLIGHT) & NATIVE CANVAS JPG TICKET
     // =========================================================================
     function switchMainView(view) {
-      document.getElementById('viewBooking').classList.toggle('d-none', view !== 'booking');
-      document.getElementById('viewCheckTicket').classList.toggle('d-none', view !== 'check');
-      if (view !== 'booking' && activeTripUnsubscribe) {
+      const isBooking = (view === 'booking');
+      document.getElementById('viewBooking').classList.toggle('d-none', !isBooking);
+      document.getElementById('viewCheckTicket').classList.toggle('d-none', isBooking);
+
+      // Update Desktop Nav Active State
+      document.getElementById('deskNavBooking').classList.toggle('active-nav', isBooking);
+      document.getElementById('deskNavCheck').classList.toggle('active-nav', !isBooking);
+
+      // Update Mobile Bottom Nav Active State
+      document.getElementById('mobNavBooking').classList.toggle('active-nav', isBooking);
+      document.getElementById('mobNavCheck').classList.toggle('active-nav', !isBooking);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (!isBooking && activeTripUnsubscribe) {
         activeTripUnsubscribe();
         activeTripUnsubscribe = null;
+      } else if (isBooking && activeTripId) {
+        selectTrip(activeTripId);
       }
     }
 
@@ -1552,14 +1625,10 @@
               const maxW = 100, maxH = 85;
               const imgRatio = logoImg.width / logoImg.height;
               let drawW = maxW, drawH = maxH;
-              if (imgRatio > 1) {
-                drawH = maxW / imgRatio;
-              } else {
-                drawW = maxH * imgRatio;
-              }
+              if (imgRatio > 1) drawH = maxW / imgRatio;
+              else drawW = maxH * imgRatio;
               const drawX = 36 + (maxW - drawW) / 2;
               const drawY = 28 + (maxH - drawH) / 2;
-
               ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
               textStartX = 146;
             } catch (e) {}
