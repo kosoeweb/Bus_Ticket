@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>UTT Admin - Universal Travels & Tours</title>
 
-  <!-- PWA & Mobile App Meta Tags (Android & iOS) -->
   <link rel="manifest" href="admin-manifest.json">
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +12,11 @@
   <meta name="apple-mobile-web-app-title" content="UTT Admin">
   <link rel="apple-touch-icon" href="app-icon.png">
 
-  <!-- Bootstrap 5 & FontAwesome -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -30,7 +33,6 @@
       color: #1e293b;
       padding-bottom: 88px;
     }
-    /* Admin PIN Lock Overlay */
     #pinLockOverlay {
       position: fixed;
       inset: 0;
@@ -63,7 +65,6 @@
       border-color: var(--primary-orange);
       box-shadow: 0 0 0 0.2rem rgba(234, 88, 12, 0.2);
     }
-    /* Header */
     .admin-header {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       border-bottom: 3px solid var(--primary-orange);
@@ -75,7 +76,6 @@
       object-fit: contain;
       background: transparent;
     }
-    /* Desktop Nav Pills */
     .nav-pills .nav-link {
       color: #475569;
       font-weight: 600;
@@ -88,7 +88,6 @@
       color: #fff;
       box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
     }
-    /* Mobile Fixed Bottom Navigation Bar */
     .mobile-bottom-nav {
       position: fixed;
       bottom: 0;
@@ -154,7 +153,6 @@
       opacity: 0.62;
       background-color: #f8fafc;
     }
-    /* High-Contrast JPG Ticket Render Box */
     .ticket-card-render {
       width: 500px;
       max-width: 100%;
@@ -184,7 +182,6 @@
       letter-spacing: 1.5px;
       color: #c2410c;
     }
-    /* Bus Live Preview in Setup */
     .bus-preview-chassis {
       max-width: 340px;
       margin: 0 auto;
@@ -237,7 +234,6 @@
       justify-content: center;
       text-align: center;
     }
-    /* Manifest Visual Seating Plan Styles */
     .manifest-bus-wrapper {
       border: 2px solid #1e293b;
       border-radius: 16px;
@@ -296,6 +292,7 @@
       max-width: 100%;
       border-radius: 10px;
       border: 2px solid #cbd5e1;
+      cursor: zoom-in;
     }
     .admin-qr-thumb {
       height: 64px;
@@ -327,7 +324,7 @@
       <img src="logo.png" alt="Universal Travels & Tours" style="height:62px;background:transparent;" class="mb-2" onerror="this.style.display='none'">
       <h5 class="fw-bold text-dark mb-1">Universal Travels & Tours</h5>
       <p class="small text-muted mb-4">Admin Console ဝင်ရောက်ရန် PIN နံပါတ် ရိုက်ထည့်ပါ</p>
-      
+
       <form id="adminPinLoginForm" onsubmit="verifyAdminPin(event)">
         <div class="mb-3">
           <input type="password" id="adminPinInput" class="form-control pin-input-box" maxlength="8" placeholder="••••" required autofocus>
@@ -377,13 +374,11 @@
   </header>
 
   <div class="container-fluid px-3 px-md-4">
-    <!-- Connection Error Alert Banner -->
     <div id="dbErrorAlert" class="alert alert-danger d-none small mb-3">
       <strong><i class="fa-solid fa-triangle-exclamation me-1"></i>Database ချိတ်ဆက်မှု အခက်အခဲရှိနေပါသည်:</strong>
       <span id="dbErrorText"></span>
     </div>
 
-    <!-- Desktop Navigation Tabs -->
     <ul class="nav nav-pills bg-white p-2 rounded-4 shadow-sm mb-4 gap-2 d-none d-md-flex no-print" id="adminTabs" role="tablist">
       <li class="nav-item">
         <button class="nav-link active" id="desk-tab-dashboard" data-bs-toggle="pill" data-bs-target="#tabDashboard" onclick="syncMobileNav('desk-tab-dashboard')">
@@ -392,7 +387,7 @@
         </button>
       </li>
       <li class="nav-item">
-        <button class="nav-link" id="desk-tab-manifest" data-bs-toggle="pill" data-bs-target="#tabManifest" onclick="syncMobileNav('desk-tab-manifest')">
+        <button class="nav-link" id="desk-tab-manifest" data-bs-toggle="pill" data-bs-target="#tabManifest" onclick="syncMobileNav('desk-tab-manifest'); ensurePdfLibLoaded();">
           <i class="fa-solid fa-clipboard-list me-1"></i> Manifest (Seating Plan & PDF)
         </button>
       </li>
@@ -402,17 +397,14 @@
         </button>
       </li>
       <li class="nav-item">
-        <button class="nav-link" id="desk-tab-scanner" data-bs-toggle="pill" data-bs-target="#tabScanner" onclick="syncMobileNav('desk-tab-scanner'); populateScannerTripSelect();">
+        <button class="nav-link" id="desk-tab-scanner" data-bs-toggle="pill" data-bs-target="#tabScanner" onclick="syncMobileNav('desk-tab-scanner'); populateScannerTripSelect(); ensureQrScannerLibLoaded();">
           <i class="fa-solid fa-qrcode me-1"></i> လူတင် QR စစ်ရန်
         </button>
       </li>
     </ul>
 
     <div class="tab-content">
-      
-      <!-- =================================================================== -->
-      <!-- TAB 1: DASHBOARD & BOOKINGS MANAGEMENT                              -->
-      <!-- =================================================================== -->
+      <!-- TAB 1: DASHBOARD -->
       <div class="tab-pane fade show active" id="tabDashboard">
         <div class="row g-2 g-md-3 mb-3">
           <div class="col-6 col-md-3">
@@ -441,7 +433,6 @@
           </div>
         </div>
 
-        <!-- Active Bookings Card -->
         <div class="card border-0 shadow-sm rounded-4 mb-3">
           <div class="card-header bg-white py-2.5 py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
@@ -482,7 +473,6 @@
           </div>
         </div>
 
-        <!-- Collapsible Completed / Archived Bookings Section -->
         <div class="card border-0 shadow-sm rounded-4">
           <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#collapseArchivedBookings">
             <span class="fw-bold small text-secondary">
@@ -503,9 +493,7 @@
         </div>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- TAB 2: PASSENGER MANIFEST (SEATING PLAN + TABLE + PRINT & PDF)      -->
-      <!-- =================================================================== -->
+      <!-- TAB 2: PASSENGER MANIFEST -->
       <div class="tab-pane fade" id="tabManifest">
         <div class="card border-0 shadow-sm rounded-4 mb-3 no-print">
           <div class="card-body p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -538,7 +526,6 @@
 
           <div id="manifestSummaryBadges" class="row g-2 mb-3 small"></div>
 
-          <!-- Visual Seating Plan Manifest (Name, NRC, Gender inside each seat) -->
           <div class="mb-4">
             <div class="fw-bold small text-dark mb-2">
               <i class="fa-solid fa-chair text-warning me-1"></i>ထိုင်ခုံအခင်းအကျင်းအလိုက် ခရီးသည်စာရင်း (Seating Plan Manifest)
@@ -546,7 +533,6 @@
             <div id="manifestVisualSeatPlan" class="manifest-bus-wrapper"></div>
           </div>
 
-          <!-- Summary Table for Quick Reference -->
           <div class="fw-bold small text-dark mb-2">
             <i class="fa-solid fa-list-check text-primary me-1"></i>ခုံနံပါတ်အစဉ်လိုက် အသေးစိတ်စာရင်း
           </div>
@@ -571,14 +557,10 @@
         </div>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- TAB 3: SETUP (BUS, TRIPS & SINGLE ONLINE PAYMENT ACCOUNT)           -->
-      <!-- =================================================================== -->
+      <!-- TAB 3: SETUP -->
       <div class="tab-pane fade" id="tabSetup">
         <div class="row g-3">
-          <!-- Left Column: Bus Type + Single Online Payment Account -->
           <div class="col-lg-6">
-            <!-- 1. Bus Type Setup & Edit -->
             <div class="card border-0 shadow-sm rounded-4 mb-3">
               <div class="card-header bg-dark text-white py-2 rounded-top-4 d-flex justify-content-between align-items-center">
                 <h6 class="mb-0 fw-bold small"><i class="fa-solid fa-bus-simple text-warning me-2"></i>၁။ ကားအမျိုးအစား နှင့် Seating Plan သတ်မှတ်ရန်</h6>
@@ -642,7 +624,6 @@
                         </div>
                       </div>
 
-                      <!-- Center / Aisle Seat Option -->
                       <div class="p-2 bg-light rounded border mb-2">
                         <div class="form-check mb-1">
                           <input class="form-check-input" type="checkbox" id="btHasAisleSeats" onchange="toggleAisleSeatInput(); renderLiveBusPreview();">
@@ -688,7 +669,6 @@
               </div>
             </div>
 
-            <!-- 3. Single Unified Online Payment Account & QR Code Setup -->
             <div class="card border-0 shadow-sm rounded-4 mb-3">
               <div class="card-header bg-dark text-white py-2 rounded-top-4">
                 <h6 class="mb-0 fw-bold small"><i class="fa-solid fa-qrcode text-warning me-2"></i>၃။ Online Payment ငွေလက်ခံမည့် ဖုန်းနံပါတ်နှင့် QR Code</h6>
@@ -734,7 +714,6 @@
             </div>
           </div>
 
-          <!-- Right Column: Trip Schedule Setup -->
           <div class="col-lg-6">
             <div class="card border-0 shadow-sm rounded-4 mb-3">
               <div class="card-header bg-dark text-white py-2 rounded-top-4">
@@ -816,11 +795,10 @@
                   </table>
                 </div>
 
-                <!-- Collapsible Completed Trips -->
                 <div class="border rounded-3 p-2 bg-light">
                   <div class="d-flex justify-content-between align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#collapseCompletedTripsSetup">
                     <span class="small fw-bold text-secondary">
-                      <i class="fa-solid fa-folder-closed me-1"></i>ပြီးဆုံး/ပိတ်ထားသော ခရီးစဉ်များ (<span id="completedTripsCountLabel">0</span>)
+                      <i class="fa-solid fa-folder-closed me-1"></i>ပြီးဆုံး/ပိတ်ထားသော ခရီးစဉ်များ (<span id="completedTripsCountLabel">နှိပ်၍ကြည့်ရန်</span>)
                     </span>
                     <i class="fa-solid fa-chevron-down small text-secondary"></i>
                   </div>
@@ -832,19 +810,15 @@
                     </div>
                   </div>
                 </div>
-
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- TAB 4: BOARDING SCANNER (MANUAL CHECK COLLAPSED BY DEFAULT)         -->
-      <!-- =================================================================== -->
+      <!-- TAB 4: BOARDING SCANNER -->
       <div class="tab-pane fade" id="tabScanner">
         <div class="row g-3 justify-content-center">
-          <!-- Primary: Camera QR Scanner -->
           <div class="col-lg-6">
             <div class="card border-0 shadow-sm rounded-4 mb-3">
               <div class="card-header bg-dark text-white py-2.5 py-2 rounded-top-4 d-flex justify-content-between align-items-center">
@@ -862,7 +836,6 @@
               </div>
             </div>
 
-            <!-- Collapsible Option 2: Manual Check (Collapsed until needed) -->
             <div class="card border-0 shadow-sm rounded-4">
               <div class="card-header bg-white py-2.5 py-2 rounded-4 d-flex justify-content-between align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#collapseManualBoarding">
                 <span class="fw-bold small text-dark">
@@ -899,18 +872,17 @@
           </div>
         </div>
       </div>
-
     </div>
   </div>
 
-  <!-- MOBILE FIXED BOTTOM NAVIGATION BAR -->
+  <!-- MOBILE BOTTOM NAV -->
   <nav class="mobile-bottom-nav d-md-none no-print">
     <button class="mobile-nav-btn active" id="mob-nav-dashboard" onclick="switchMobileTab('desk-tab-dashboard', 'mob-nav-dashboard')">
       <span class="badge rounded-pill bg-danger mobile-badge" id="mobPendingBadge">0</span>
       <i class="fa-solid fa-gauge-high"></i>
       <span>ဘိုကင်များ</span>
     </button>
-    <button class="mobile-nav-btn" id="mob-nav-manifest" onclick="switchMobileTab('desk-tab-manifest', 'mob-nav-manifest')">
+    <button class="mobile-nav-btn" id="mob-nav-manifest" onclick="switchMobileTab('desk-tab-manifest', 'mob-nav-manifest'); ensurePdfLibLoaded();">
       <i class="fa-solid fa-clipboard-list"></i>
       <span>Manifest</span>
     </button>
@@ -918,13 +890,13 @@
       <i class="fa-solid fa-sliders"></i>
       <span>Setup</span>
     </button>
-    <button class="mobile-nav-btn" id="mob-nav-scanner" onclick="switchMobileTab('desk-tab-scanner', 'mob-nav-scanner')">
+    <button class="mobile-nav-btn" id="mob-nav-scanner" onclick="switchMobileTab('desk-tab-scanner', 'mob-nav-scanner'); ensureQrScannerLibLoaded();">
       <i class="fa-solid fa-qrcode"></i>
       <span>QR စစ်ရန်</span>
     </button>
   </nav>
 
-  <!-- MODAL 1: EDIT PASSENGERS, REMARK, VIEW PAYMENT SLIP & EXPORT JPG -->
+  <!-- MODAL 1: EDIT BOOKING -->
   <div class="modal fade" id="bookingManageModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 rounded-4">
@@ -960,18 +932,17 @@
               <label class="form-label small fw-semibold mb-1">ငွေပေးချေမှု</label>
               <input type="text" id="mdlPaymentMethod" class="form-control form-control-sm" readonly>
             </div>
-            <!-- Remark Paragraph Field -->
             <div class="col-12 mt-2">
               <label class="form-label small fw-semibold mb-1">
                 <i class="fa-solid fa-comment-dots text-primary me-1"></i>မှတ်ချက် (Remark)
               </label>
-              <textarea id="mdlRemark" class="form-control form-control-sm" rows="3" placeholder="ခရီးသည်နှင့် ပတ်သက်သော မှတ်ချက်များ (ဥပမာ - ကလေးပါသည်၊ ဂိတ်တွင် ငွေထပ်ရှင်းရန်ကျန်၊ ခုံပြောင်းလဲမှု စသည်)..."></textarea>
+              <textarea id="mdlRemark" class="form-control form-control-sm" rows="3" placeholder="ခရီးသည်နှင့် ပတ်သက်သော မှတ်ချက်များ..."></textarea>
             </div>
           </div>
 
           <div id="mdlSlipSection" class="mb-3 pb-3 border-bottom text-center d-none">
             <div class="small fw-bold text-primary mb-2">Customer တင်ထားသော ငွေလွှဲပြေစာ</div>
-            <img id="mdlSlipImage" src="" alt="Payment Slip" class="slip-modal-img shadow-sm" onclick="window.open(this.src, '_blank')">
+            <img id="mdlSlipImage" src="" alt="Payment Slip" class="slip-modal-img shadow-sm" onclick="if(this.src) window.open(this.src, '_blank')">
           </div>
 
           <div id="mdlPassengersList" class="d-flex flex-column gap-2"></div>
@@ -991,7 +962,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: SINGLE SEAT JPG TICKET PREVIEW & DOWNLOAD -->
+  <!-- MODAL 2: SINGLE SEAT JPG TICKET -->
   <div class="modal fade" id="adminTicketModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 rounded-4 shadow">
@@ -1012,7 +983,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: EDIT TRIP & STATUS -->
+  <!-- MODAL 3: EDIT TRIP -->
   <div class="modal fade" id="editTripModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 rounded-4">
@@ -1068,7 +1039,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: QR SCAN POP-UP VERIFICATION RESULT -->
+  <!-- MODAL 4: QR SCAN RESULT -->
   <div class="modal fade" id="qrScanPopupModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
@@ -1084,7 +1055,7 @@
     </div>
   </div>
 
-  <!-- MODAL 5: CHANGE ADMIN PIN -->
+  <!-- MODAL 5: CHANGE PIN -->
   <div class="modal fade" id="changePinModal" tabindex="-1">
     <div class="modal-dialog modal-sm modal-dialog-centered">
       <div class="modal-content border-0 rounded-4">
@@ -1107,7 +1078,7 @@
     </div>
   </div>
 
-  <!-- MODAL 6: IOS / ANDROID PWA INSTALL INSTRUCTIONS -->
+  <!-- MODAL 6: PWA INSTALL GUIDE -->
   <div class="modal fade" id="pwaInstallGuideModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 rounded-4">
@@ -1136,34 +1107,70 @@
     </div>
   </div>
 
-  <!-- Scripts -->
+  <!-- Core Scripts Only (QRious + html2pdf/html5-qrcode lazy-loaded on demand) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <!-- Firebase v10 Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script>
-    // =========================================================================
-    // 1. FIREBASE CONFIGURATION + LOW-READ OPTIMIZATION
-    // =========================================================================
     const firebaseConfig = {
-  apiKey: "AIzaSyBSDvZ8XrVuvD8Pl-Lvfgzddf3ql6huwBw",
-  authDomain: "my-apps-3b25d.firebaseapp.com",
-  projectId: "my-apps-3b25d",
-  storageBucket: "my-apps-3b25d.firebasestorage.app",
-  messagingSenderId: "687230598862",
-  appId: "1:687230598862:web:34991e11cceaca97cdda9f"
-};
+      apiKey: "AIzaSyBSDvZ8XrVuvD8Pl-Lvfgzddf3ql6huwBw",
+      authDomain: "my-apps-3b25d.firebaseapp.com",
+      projectId: "my-apps-3b25d",
+      storageBucket: "my-apps-3b25d.firebasestorage.app",
+      messagingSenderId: "687230598862",
+      appId: "1:687230598862:web:34991e11cceaca97cdda9f"
+    };
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
     try {
-      db.settings({ experimentalForceLongPolling: true });
+      db.settings({ experimentalAutoDetectLongPolling: true });
     } catch (e) {}
+
+    // Safe HTML escaping
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Lazy script loader for heavy libraries
+    const scriptLoadPromises = {};
+    function loadScriptLazy(url) {
+      if (scriptLoadPromises[url]) return scriptLoadPromises[url];
+      scriptLoadPromises[url] = new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${url}"]`);
+        if (existing && existing.dataset.loaded === 'true') {
+          return resolve();
+        }
+        const s = existing || document.createElement('script');
+        s.src = url;
+        s.async = true;
+        s.onload = () => {
+          s.dataset.loaded = 'true';
+          resolve();
+        };
+        s.onerror = reject;
+        if (!existing) document.head.appendChild(s);
+      });
+      return scriptLoadPromises[url];
+    }
+
+    function ensurePdfLibLoaded() {
+      if (typeof window.html2pdf !== 'undefined') return Promise.resolve();
+      return loadScriptLazy('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+    }
+
+    function ensureQrScannerLibLoaded() {
+      if (typeof window.Html5Qrcode !== 'undefined') return Promise.resolve();
+      return loadScriptLazy('https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js');
+    }
 
     function normalizeDigits(str) {
       const mmDigits = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
@@ -1225,14 +1232,13 @@
       if (mobBtn) mobBtn.classList.add('active');
     }
 
-    // =========================================================================
-    // 2. STATE, PIN SECURITY & DEFERRED DATA LOADING
-    // =========================================================================
     let storedAdminPin = "1234";
     let busTypes = [];
     let trips = [];
     let tripsMap = {};
     let bookings = [];
+    const seenBookingIds = new Set();
+    let bookingsSnapshotInitialized = false;
     let archivedTripsLoaded = false;
     let unsubActiveTrips = null;
     let unsubRecentBookings = null;
@@ -1250,7 +1256,9 @@
 
     function playAlertBell() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -1304,7 +1312,9 @@
       document.getElementById('pinLockOverlay').style.display = 'flex';
       if (unsubActiveTrips) { unsubActiveTrips(); unsubActiveTrips = null; }
       if (unsubRecentBookings) { unsubRecentBookings(); unsubRecentBookings = null; }
+      stopCameraScanner();
       isAdminBootstrapped = false;
+      bookingsSnapshotInitialized = false;
     }
 
     async function updateAdminPin(e) {
@@ -1323,9 +1333,6 @@
       alert('Admin PIN အသစ် ပြောင်းလဲသိမ်းဆည်းပြီးပါပြီ။');
     }
 
-    // =========================================================================
-    // 3. OPTIMIZED LISTENERS + ORPHANED SEAT RECONCILIATION
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       if (window.location.protocol === 'file:') {
         setDbConnectionStatus('error', 'ဖိုင်ကို ဖုန်းထဲမှ တိုက်ရိုက် (file://) ဖွင့်ထားပါသည်။ GitHub Pages HTTPS Link မှတစ်ဆင့် ဖွင့်ပေးပါ။');
@@ -1345,6 +1352,7 @@
     async function bootstrapAdminData() {
       if (isAdminBootstrapped) return;
       isAdminBootstrapped = true;
+      bookingsSnapshotInitialized = false;
 
       try {
         const [payDoc, btSnap] = await Promise.all([
@@ -1386,28 +1394,33 @@
         updateDashboardKPIs();
       }, err => setDbConnectionStatus('error', err.message));
 
+      // Snapshot loop eliminated: no automatic Firestore update/reconciliation inside onSnapshot
       unsubRecentBookings = db.collection('bookings').orderBy('createdAt', 'desc').limit(100).onSnapshot(snap => {
         setDbConnectionStatus('connected');
-        bookings = [];
+        const nextBookings = [];
+
         snap.forEach(doc => {
           const b = { id: doc.id, ...doc.data() };
-          bookings.push(b);
-          if (b.isNotified === false && sessionStorage.getItem('utt_admin_unlocked') === 'true') {
+          nextBookings.push(b);
+
+          if (bookingsSnapshotInitialized && !seenBookingIds.has(b.id) && b.paymentStatus === 'pending') {
             triggerNewBookingPopup(b);
-            db.collection('bookings').doc(doc.id).update({ isNotified: true });
           }
+          seenBookingIds.add(b.id);
         });
+
+        bookingsSnapshotInitialized = true;
+        bookings = nextBookings;
+
         renderAdminBookingsTable();
         renderPassengerManifest();
         populateScannerTicketDropdown();
         updateDashboardKPIs();
-        // Auto-sync orphaned seats if test bookings were deleted directly in Firebase Console
-        reconcileOrphanedSeats(false);
       }, err => setDbConnectionStatus('error', err.message));
     }
 
-    // Fix: Free seats in `trips` if corresponding `bookings` doc was deleted from Firebase Console
-    async function reconcileOrphanedSeats(showAlert = false) {
+    // Manual seat reconciliation button action
+    async function reconcileOrphanedSeats(showAlert = true) {
       const validBookingMap = {};
       bookings.forEach(b => {
         if (b.paymentStatus !== 'cancelled') {
@@ -1466,19 +1479,19 @@
 
     function triggerNewBookingPopup(b) {
       playAlertBell();
-      const seatList = (b.passengers || []).map(p => `${p.seatNo}`).join(', ');
-      const toastId = 'toast-' + b.bookingId;
+      const seatList = (b.passengers || []).map(p => p.seatNo).join(', ');
+      const toastId = 'toast-' + String(b.bookingId).replace(/[^A-Za-z0-9_-]/g, '');
       const html = `
-        <div id="${toastId}" class="toast show border-0 shadow-lg mb-2" role="alert" style="background:#0f172a;color:#fff;">
+        <div id="${escapeHtml(toastId)}" class="toast show border-0 shadow-lg mb-2" role="alert" style="background:#0f172a;color:#fff;">
           <div class="toast-header bg-warning text-dark fw-bold">
-            <i class="fa-solid fa-bell me-2"></i> ဘိုကင်အသစ် (${b.bookingId})
-            <button type="button" class="btn-close ms-auto" onclick="document.getElementById('${toastId}').remove()"></button>
+            <i class="fa-solid fa-bell me-2"></i> ဘိုကင်အသစ် (${escapeHtml(b.bookingId)})
+            <button type="button" class="btn-close ms-auto" onclick="removeToastEl('${escapeHtml(toastId)}')"></button>
           </div>
           <div class="toast-body small">
-            <div><strong>${b.contactName}</strong> (${b.contactPhone})</div>
-            <div class="text-warning">ခရီးစဉ်: ${b.tripCode} | ခုံ: <strong>${seatList}</strong></div>
+            <div><strong>${escapeHtml(b.contactName)}</strong> (${escapeHtml(b.contactPhone)})</div>
+            <div class="text-warning">ခရီးစဉ်: ${escapeHtml(b.tripCode)} | ခုံ: <strong>${escapeHtml(seatList)}</strong></div>
             <div class="mt-2 text-end">
-              <button class="btn btn-orange btn-sm" onclick="openBookingModal('${b.bookingId}'); document.getElementById('${toastId}').remove();">
+              <button class="btn btn-orange btn-sm" onclick="openBookingModal('${escapeHtml(b.bookingId)}'); removeToastEl('${escapeHtml(toastId)}');">
                 အတည်ပြုရန်
               </button>
             </div>
@@ -1486,6 +1499,11 @@
         </div>
       `;
       document.getElementById('liveToastContainer').insertAdjacentHTML('beforeend', html);
+    }
+
+    function removeToastEl(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
     }
 
     function isTripCompleted(trip) {
@@ -1514,9 +1532,6 @@
       document.getElementById('statBoardedCount').textContent = `${boarded} ဦး`;
     }
 
-    // =========================================================================
-    // 4. SINGLE UNIFIED ONLINE PAYMENT ACCOUNT & QR CODE
-    // =========================================================================
     function updateAdminQrPreview() {
       const box = document.getElementById('previewAccQrBox');
       const img = document.getElementById('previewAccQrImg');
@@ -1574,9 +1589,6 @@
       alert('ငွေလွှဲအကောင့်နှင့် QR Code ပုံ သိမ်းဆည်းပြီးပါပြီ။');
     }
 
-    // =========================================================================
-    // 5. BOOKINGS MANAGEMENT, REMARK, DELETE & NATIVE CANVAS JPG GENERATOR
-    // =========================================================================
     function renderAdminBookingsTable() {
       const tripFilter = document.getElementById('adminFilterTrip').value;
       const statusFilter = document.getElementById('adminFilterStatus').value;
@@ -1612,7 +1624,7 @@
         const tNo = p.ticketNo || '';
         const brd = p.boarded ? `<i class="fa-solid fa-circle-check text-success ms-1"></i>` : '';
         const aisleMark = p.isAisle ? ' [အလယ်]' : '';
-        return `<span class="badge bg-light text-dark border me-1 mb-1">${p.seatNo}${aisleMark} • ${tNo}${brd}</span>`;
+        return `<span class="badge bg-light text-dark border me-1 mb-1">${escapeHtml(p.seatNo)}${escapeHtml(aisleMark)} • ${escapeHtml(tNo)}${brd}</span>`;
       }).join('');
 
       const stBadge = b.paymentStatus === 'paid'
@@ -1626,20 +1638,20 @@
         : '';
 
       const remarkPreview = b.remark
-        ? `<div class="text-primary mt-1" style="font-size:0.7rem;"><i class="fa-solid fa-comment-dots me-1"></i>${b.remark}</div>`
+        ? `<div class="text-primary mt-1" style="font-size:0.7rem;"><i class="fa-solid fa-comment-dots me-1"></i>${escapeHtml(b.remark)}</div>`
         : '';
 
       return `
         <tr class="${isDimmed ? 'completed-dimmed' : ''}">
-          <td class="fw-bold font-monospace">${b.bookingId}</td>
+          <td class="fw-bold font-monospace">${escapeHtml(b.bookingId)}</td>
           <td>
-            <span class="badge bg-dark">${b.tripCode}</span>
-            <div class="text-muted" style="font-size:0.72rem;">${b.travelDate}</div>
-            <div class="text-danger" style="font-size:0.72rem;">${b.boardingPoint || '-'}</div>
+            <span class="badge bg-dark">${escapeHtml(b.tripCode)}</span>
+            <div class="text-muted" style="font-size:0.72rem;">${escapeHtml(b.travelDate)}</div>
+            <div class="text-danger" style="font-size:0.72rem;">${escapeHtml(b.boardingPoint || '-')}</div>
           </td>
           <td>
-            <div class="fw-semibold">${b.contactName}</div>
-            <a href="tel:${b.contactPhone}" class="text-decoration-none">${b.contactPhone}</a>
+            <div class="fw-semibold">${escapeHtml(b.contactName)}</div>
+            <a href="tel:${escapeHtml(b.contactPhone)}" class="text-decoration-none">${escapeHtml(b.contactPhone)}</a>
             ${remarkPreview}
           </td>
           <td>${seatsTags}</td>
@@ -1649,7 +1661,7 @@
           </td>
           <td>${stBadge}</td>
           <td class="text-end">
-            <button class="btn btn-sm btn-orange" onclick="openBookingModal('${b.bookingId}')">
+            <button class="btn btn-sm btn-orange" onclick="openBookingModal('${escapeHtml(b.bookingId)}')">
               <i class="fa-solid fa-pen"></i>
             </button>
           </td>
@@ -1696,16 +1708,16 @@
           <div class="card-body p-2">
             <div class="row g-2 align-items-center">
               <div class="col-4 col-md-2 text-center">
-                <span class="badge bg-dark w-100 py-1">ခုံ ${p.seatNo}</span>
+                <span class="badge bg-dark w-100 py-1">ခုံ ${escapeHtml(p.seatNo)}</span>
                 ${aisleLabel}
-                <div class="small fw-bold text-danger font-monospace">${tNo}</div>
+                <div class="small fw-bold text-danger font-monospace">${escapeHtml(tNo)}</div>
               </div>
               <div class="col-8 col-md-3">
-                <input type="text" class="form-control form-control-sm" value="${p.name || ''}" placeholder="အမည်"
+                <input type="text" class="form-control form-control-sm" value="${escapeHtml(p.name || '')}" placeholder="အမည်"
                   onchange="currentEditingBooking.passengers[${idx}].name = this.value">
               </div>
               <div class="col-6 col-md-3">
-                <input type="text" class="form-control form-control-sm" value="${p.nrc || ''}" placeholder="မှတ်ပုံတင်"
+                <input type="text" class="form-control form-control-sm" value="${escapeHtml(p.nrc || '')}" placeholder="မှတ်ပုံတင်"
                   onchange="currentEditingBooking.passengers[${idx}].nrc = this.value">
               </div>
               <div class="col-3 col-md-2">
@@ -1724,7 +1736,8 @@
             </div>
           </div>
         </div>
-      `}).join('');
+      `;
+      }).join('');
     }
 
     async function saveBookingUpdates() {
@@ -1742,7 +1755,7 @@
         await db.runTransaction(async (tx) => {
           const tDoc = await tx.get(tRef);
           if (tDoc.exists) {
-            const seats = tDoc.data().seats || {};
+            const seats = { ...(tDoc.data().seats || {}) };
             currentEditingBooking.passengers.forEach(p => {
               if (newStatus === 'cancelled') {
                 seats[p.seatNo] = { status: 'available' };
@@ -1765,6 +1778,7 @@
             boardingPoint,
             remark,
             paymentStatus: newStatus,
+            isNotified: true,
             passengers: currentEditingBooking.passengers
           });
         });
@@ -1789,7 +1803,7 @@
         await db.runTransaction(async (tx) => {
           const tDoc = await tx.get(tRef);
           if (tDoc.exists) {
-            const seats = tDoc.data().seats || {};
+            const seats = { ...(tDoc.data().seats || {}) };
             (currentEditingBooking.passengers || []).forEach(p => {
               seats[p.seatNo] = { status: 'available' };
             });
@@ -1797,6 +1811,7 @@
           }
           tx.delete(bRef);
         });
+        seenBookingIds.delete(currentEditingBooking.bookingId);
         bootstrap.Modal.getInstance(document.getElementById('bookingManageModal')).hide();
       } catch (e) {
         alert('Error: ' + e.message);
@@ -1822,9 +1837,9 @@
           </div>
           <div class="text-end">
             <span class="badge ${b.paymentStatus === 'paid' ? 'bg-success' : 'bg-warning text-dark'}">
-              ${b.paymentStatus.toUpperCase()}
+              ${escapeHtml(String(b.paymentStatus || '').toUpperCase())}
             </span>
-            <div class="small text-white-50 mt-1">Booking: <strong>${b.bookingId}</strong></div>
+            <div class="small text-white-50 mt-1">Booking: <strong>${escapeHtml(b.bookingId)}</strong></div>
           </div>
         </div>
 
@@ -1832,11 +1847,11 @@
           <div class="ticket-no-banner d-flex justify-content-between align-items-center mb-3">
             <div>
               <div class="text-uppercase fw-bold text-secondary" style="font-size:0.7rem;">TICKET NO. (လက်မှတ်နံပါတ်)</div>
-              <div class="ticket-no-big">${tNo}</div>
+              <div class="ticket-no-big">${escapeHtml(tNo)}</div>
             </div>
             <div class="text-end">
               <div class="text-uppercase fw-bold text-secondary" style="font-size:0.7rem;">SEAT NO. (ခုံနံပါတ်)</div>
-              <div class="fs-2 fw-bold text-dark lh-1">${p.seatNo}</div>
+              <div class="fs-2 fw-bold text-dark lh-1">${escapeHtml(p.seatNo)}</div>
               ${p.isAisle ? '<span class="badge bg-warning text-dark mt-1" style="font-size:0.65rem;">အလယ်ခုံ</span>' : ''}
             </div>
           </div>
@@ -1844,10 +1859,10 @@
           <div class="row g-2 mb-3 pb-2 border-bottom">
             <div class="col-8">
               <div class="small text-muted">ခရီးစဉ် (Route)</div>
-              <div class="fw-bold fs-6">${b.origin} → ${b.destination}</div>
-              <div class="small text-secondary mt-1">ရက်စွဲ: <strong>${b.travelDate}</strong> | ခရီးစဉ်ကုတ်: <strong>${b.tripCode}</strong></div>
-              <div class="small text-secondary">ထွက်ချိန်: <strong>${b.departureTime}</strong> (ရောက်ချိန်: ${b.arrivalTime})</div>
-              <div class="small text-danger fw-semibold mt-1"><i class="fa-solid fa-location-dot me-1"></i>တက်ရောက်မည့်ဂိတ်: ${b.boardingPoint || '-'}</div>
+              <div class="fw-bold fs-6">${escapeHtml(b.origin)} → ${escapeHtml(b.destination)}</div>
+              <div class="small text-secondary mt-1">ရက်စွဲ: <strong>${escapeHtml(b.travelDate)}</strong> | ခရီးစဉ်ကုတ်: <strong>${escapeHtml(b.tripCode)}</strong></div>
+              <div class="small text-secondary">ထွက်ချိန်: <strong>${escapeHtml(b.departureTime)}</strong> (ရောက်ချိန်: ${escapeHtml(b.arrivalTime)})</div>
+              <div class="small text-danger fw-semibold mt-1"><i class="fa-solid fa-location-dot me-1"></i>တက်ရောက်မည့်ဂိတ်: ${escapeHtml(b.boardingPoint || '-')}</div>
             </div>
             <div class="col-4 text-end d-flex flex-column justify-content-center align-items-end">
               <span class="badge bg-dark fs-6 px-3 py-2">${p.gender === 'M' ? 'ကျား (Male)' : p.gender === 'F' ? 'မ (Female)' : 'သံဃာတော်'}</span>
@@ -1856,13 +1871,13 @@
 
           <div class="row g-2 align-items-center">
             <div class="col-7">
-              <div class="mb-1"><small class="text-muted d-block">ခရီးသည်အမည်:</small><strong class="fs-6">${p.name}</strong></div>
-              <div class="mb-1"><small class="text-muted d-block">မှတ်ပုံတင် (NRC):</small><strong>${p.nrc}</strong></div>
-              <div class="mb-1"><small class="text-muted d-block">ဆက်သွယ်ရန်ဖုန်း:</small><strong>${b.contactPhone}</strong></div>
+              <div class="mb-1"><small class="text-muted d-block">ခရီးသည်အမည်:</small><strong class="fs-6">${escapeHtml(p.name)}</strong></div>
+              <div class="mb-1"><small class="text-muted d-block">မှတ်ပုံတင် (NRC):</small><strong>${escapeHtml(p.nrc)}</strong></div>
+              <div class="mb-1"><small class="text-muted d-block">ဆက်သွယ်ရန်ဖုန်း:</small><strong>${escapeHtml(b.contactPhone)}</strong></div>
             </div>
             <div class="col-5 text-center">
               <div id="adminQrCanvas" class="d-inline-block p-2 border rounded bg-white"></div>
-              <div class="fw-bold text-dark mt-1" style="font-size:0.75rem;">${tNo}</div>
+              <div class="fw-bold text-dark mt-1" style="font-size:0.75rem;">${escapeHtml(tNo)}</div>
             </div>
           </div>
         </div>
@@ -1938,7 +1953,7 @@
           ctx.fillRect(W - 210, 32, 174, 38);
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 18px sans-serif';
-          ctx.fillText(booking.paymentStatus.toUpperCase(), W - 170, 57);
+          ctx.fillText(String(booking.paymentStatus || '').toUpperCase(), W - 170, 57);
           ctx.fillStyle = '#e2e8f0';
           ctx.font = 'bold 18px monospace';
           ctx.fillText(`Booking: ${booking.bookingId}`, W - 210, 102);
@@ -2044,14 +2059,11 @@
       });
     }
 
-    // =========================================================================
-    // 6. PASSENGER MANIFEST (VISUAL SEATING PLAN + TABLE + PRINT & PDF)
-    // =========================================================================
     function populateManifestDropdown() {
       const sel = document.getElementById('manifestTripSelect');
       const cur = sel.value;
       sel.innerHTML = trips.map(t =>
-        `<option value="${t.id}">${t.tripCode} — ${t.origin} → ${t.destination} (${t.travelDate})</option>`
+        `<option value="${escapeHtml(t.id)}">${escapeHtml(t.tripCode)} — ${escapeHtml(t.origin)} → ${escapeHtml(t.destination)} (${escapeHtml(t.travelDate)})</option>`
       ).join('');
       if (cur && tripsMap[cur]) sel.value = cur;
       renderPassengerManifest();
@@ -2072,8 +2084,8 @@
       }
 
       metaEl.innerHTML = `
-        <div class="fw-bold">ခရီးစဉ်: ${trip.tripCode} (${trip.origin} → ${trip.destination})</div>
-        <div>ရက်စွဲ: <strong>${trip.travelDate}</strong> | ထွက်ချိန်: <strong>${trip.departureTime}</strong></div>
+        <div class="fw-bold">ခရီးစဉ်: ${escapeHtml(trip.tripCode)} (${escapeHtml(trip.origin)} → ${escapeHtml(trip.destination)})</div>
+        <div>ရက်စွဲ: <strong>${escapeHtml(trip.travelDate)}</strong> | ထွက်ချိန်: <strong>${escapeHtml(trip.departureTime)}</strong></div>
       `;
 
       const tripBookings = bookings.filter(b => b.tripId === trip.id && b.paymentStatus !== 'cancelled');
@@ -2100,7 +2112,7 @@
         });
       });
 
-      seatRows.sort((a, b) => a.seatNo.localeCompare(b.seatNo, undefined, { numeric: true }));
+      seatRows.sort((a, b) => String(a.seatNo).localeCompare(String(b.seatNo), undefined, { numeric: true }));
       const totalSeats = Number(trip.totalSeats || 40) + (trip.hasAisleSeats ? Number(trip.aisleSeatCount || 0) : 0);
 
       summaryEl.innerHTML = `
@@ -2109,7 +2121,6 @@
         <div class="col-4"><div class="p-2 border rounded bg-light text-center">ခုံအလွတ်: <strong>${Math.max(0, totalSeats - seatRows.length)}</strong></div></div>
       `;
 
-      // Render Visual Seating Plan Manifest
       renderManifestVisualPlan(trip, seatPassengerMap);
 
       if (seatRows.length === 0) {
@@ -2119,15 +2130,15 @@
 
       tbody.innerHTML = seatRows.map(r => `
         <tr>
-          <td class="fw-bold text-center">${r.seatNo}${r.isAisle ? ' <span class="badge bg-warning text-dark">အလယ်</span>' : ''}</td>
-          <td class="fw-bold font-monospace text-danger">${r.ticketNo}</td>
-          <td class="fw-semibold">${r.name}</td>
-          <td>${r.nrc}</td>
-          <td>${r.gender}</td>
-          <td>${r.phone}</td>
-          <td>${r.boardingPoint}</td>
+          <td class="fw-bold text-center">${escapeHtml(r.seatNo)}${r.isAisle ? ' <span class="badge bg-warning text-dark">အလယ်</span>' : ''}</td>
+          <td class="fw-bold font-monospace text-danger">${escapeHtml(r.ticketNo)}</td>
+          <td class="fw-semibold">${escapeHtml(r.name)}</td>
+          <td>${escapeHtml(r.nrc)}</td>
+          <td>${escapeHtml(r.gender)}</td>
+          <td>${escapeHtml(r.phone)}</td>
+          <td>${escapeHtml(r.boardingPoint)}</td>
           <td>${r.paymentStatus === 'paid' ? '<span class="text-success fw-bold">Paid</span>' : 'Pending'}</td>
-          <td>${r.remark || '-'}</td>
+          <td>${escapeHtml(r.remark || '-')}</td>
         </tr>
       `).join('');
     }
@@ -2182,7 +2193,7 @@
           return `
             <div class="manifest-seat-card ${isAisle ? 'aisle-card' : ''}">
               <div class="d-flex justify-content-between">
-                <strong class="text-secondary">${seatNo}</strong>
+                <strong class="text-secondary">${escapeHtml(seatNo)}</strong>
                 <span class="text-muted" style="font-size:0.65rem;">အလွတ်</span>
               </div>
               <div class="text-muted" style="font-size:0.65rem;">-</div>
@@ -2190,14 +2201,15 @@
           `;
         }
         const statusCls = p.paymentStatus === 'paid' ? 'paid-seat' : 'occupied';
+        const gBadgeCls = p.gender === 'ကျား' ? 'bg-primary' : p.gender === 'မ' ? 'bg-danger' : 'bg-warning text-dark';
         return `
           <div class="manifest-seat-card ${statusCls} ${isAisle ? 'aisle-card' : ''}">
             <div class="d-flex justify-content-between align-items-center border-bottom pb-1 mb-1">
-              <strong class="text-dark">${seatNo}</strong>
-              <span class="badge ${p.gender === 'ကျား' ? 'bg-primary' : p.gender === 'မ' ? 'bg-danger' : 'bg-warning text-dark'}" style="font-size:0.62rem;">${p.gender}</span>
+              <strong class="text-dark">${escapeHtml(seatNo)}</strong>
+              <span class="badge ${gBadgeCls}" style="font-size:0.62rem;">${escapeHtml(p.gender)}</span>
             </div>
-            <div class="fw-bold text-dark text-truncate" title="${p.name}">${p.name}</div>
-            <div class="text-secondary text-truncate" style="font-size:0.66rem;" title="${p.nrc}">${p.nrc}</div>
+            <div class="fw-bold text-dark text-truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
+            <div class="text-secondary text-truncate" style="font-size:0.66rem;" title="${escapeHtml(p.nrc)}">${escapeHtml(p.nrc)}</div>
           </div>
         `;
       };
@@ -2231,7 +2243,7 @@
               html += buildSeatCell(`M${aisleCounter}`, true);
               aisleCounter++;
             } else {
-              html += `<div class="d-flex align-items-center justify-content-center text-muted small fw-bold">${rowLetter}</div>`;
+              html += `<div class="d-flex align-items-center justify-content-center text-muted small fw-bold">${escapeHtml(rowLetter)}</div>`;
             }
             continue;
           }
@@ -2248,7 +2260,9 @@
           }
 
           if (seatCounter <= totalSeats) {
-            const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
+            const sLabel = numberingStyle === 'NUMERIC'
+              ? String(seatCounter)
+              : `${rowLetter}${colSeatIdx}`;
             html += buildSeatCell(sLabel, false);
             seatCounter++;
             colSeatIdx++;
@@ -2281,6 +2295,7 @@
       btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> PDF ထုတ်နေသည်...`;
 
       try {
+        await ensurePdfLibLoaded();
         const element = document.getElementById('manifestPrintArea');
         const opt = {
           margin: [8, 8, 8, 8],
@@ -2289,7 +2304,9 @@
           html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
-        await html2pdf().set(opt).from(element).save();
+        await window.html2pdf().set(opt).from(element).save();
+      } catch (err) {
+        alert('PDF ထုတ်ရာတွင် အခက်အခဲရှိပါသည်: ' + (err.message || err));
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<i class="fa-solid fa-file-pdf me-1"></i> PDF ဒေါင်းလုဒ်ဆွဲရန်`;
@@ -2326,9 +2343,6 @@
       link.click();
     }
 
-    // =========================================================================
-    // 7. BUS TYPE SETUP, LIVE PREVIEW, EDIT & TRIP SETUP
-    // =========================================================================
     function toggleAisleSeatInput() {
       const checked = document.getElementById('btHasAisleSeats').checked;
       document.getElementById('btAisleCountWrapper').classList.toggle('d-none', !checked);
@@ -2411,14 +2425,14 @@
           if (isAisle) {
             if (isLastFullRow && seatCounter <= totalSeats) {
               const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
-              html += `<div class="preview-seat">${sLabel}</div>`;
+              html += `<div class="preview-seat">${escapeHtml(sLabel)}</div>`;
               seatCounter++;
               colSeatIdx++;
             } else if (hasAisleSeats && !isMidDoorRow && aisleCounter <= aisleSeatCount) {
               html += `<div class="preview-seat-aisle" title="အလယ်ခုံ">M${aisleCounter}</div>`;
               aisleCounter++;
             } else {
-              html += `<div class="text-center text-muted" style="font-size:0.6rem;">${rowLetter}</div>`;
+              html += `<div class="text-center text-muted" style="font-size:0.6rem;">${escapeHtml(rowLetter)}</div>`;
             }
             continue;
           }
@@ -2435,8 +2449,10 @@
           }
 
           if (seatCounter <= totalSeats) {
-            const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
-            html += `<div class="preview-seat">${sLabel}</div>`;
+            const sLabel = numberingStyle === 'NUMERIC'
+              ? String(seatCounter)
+              : `${rowLetter}${colSeatIdx}`;
+            html += `<div class="preview-seat">${escapeHtml(sLabel)}</div>`;
             seatCounter++;
             colSeatIdx++;
           } else {
@@ -2572,14 +2588,14 @@
         return `
           <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded border small">
             <div>
-              <strong>${bt.typeName}</strong>
-              <span class="text-muted">(${bt.steering} • ${bt.layoutPattern} • ${bt.totalSeats} ခုံ${aisleInfo})</span>
+              <strong>${escapeHtml(bt.typeName)}</strong>
+              <span class="text-muted">(${escapeHtml(bt.steering)} • ${escapeHtml(bt.layoutPattern)} • ${Number(bt.totalSeats)} ခုံ${escapeHtml(aisleInfo)})</span>
             </div>
             <div class="d-flex gap-2">
-              <button class="btn btn-sm btn-outline-dark py-0 px-2" onclick="editBusTypeItem('${bt.id}')" title="ပြင်ဆင်ရန်">
+              <button class="btn btn-sm btn-outline-dark py-0 px-2" onclick="editBusTypeItem('${escapeHtml(bt.id)}')" title="ပြင်ဆင်ရန်">
                 <i class="fa-solid fa-pen"></i>
               </button>
-              <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteBusTypeItem('${bt.id}')" title="ဖျက်ရန်">
+              <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteBusTypeItem('${escapeHtml(bt.id)}')" title="ဖျက်ရန်">
                 <i class="fa-solid fa-trash"></i>
               </button>
             </div>
@@ -2589,7 +2605,7 @@
 
       selectEl.innerHTML = busTypes.map(bt => {
         const aisleInfo = bt.hasAisleSeats ? ` + အလယ် ${bt.aisleSeatCount}` : '';
-        return `<option value="${bt.id}">${bt.typeName} (${bt.steering} - ${bt.totalSeats} ခုံ${aisleInfo})</option>`;
+        return `<option value="${escapeHtml(bt.id)}">${escapeHtml(bt.typeName)} (${escapeHtml(bt.steering)} - ${Number(bt.totalSeats)} ခုံ${escapeHtml(aisleInfo)})</option>`;
       }).join('');
       onTripBusTypeChange();
     }
@@ -2654,7 +2670,7 @@
       const currentVal = filterSel.value;
 
       filterSel.innerHTML = `<option value="ALL">ခရီးစဉ်အားလုံး</option>` +
-        trips.map(t => `<option value="${t.tripCode}">${t.tripCode} (${t.origin}-${t.destination})</option>`).join('');
+        trips.map(t => `<option value="${escapeHtml(t.tripCode)}">${escapeHtml(t.tripCode)} (${escapeHtml(t.origin)}-${escapeHtml(t.destination)})</option>`).join('');
       filterSel.value = currentVal || 'ALL';
 
       const activeList = trips.filter(t => (t.status || 'active') === 'active');
@@ -2686,13 +2702,13 @@
 
       return `
         <tr class="${isDimmed ? 'completed-dimmed' : ''}">
-          <td class="fw-bold font-monospace">${t.tripCode}</td>
-          <td>${t.origin}→${t.destination}</td>
-          <td>${t.travelDate}</td>
+          <td class="fw-bold font-monospace">${escapeHtml(t.tripCode)}</td>
+          <td>${escapeHtml(t.origin)}→${escapeHtml(t.destination)}</td>
+          <td>${escapeHtml(t.travelDate)}</td>
           <td class="fw-bold">${priceDisplay}</td>
           <td>${badge}</td>
           <td class="text-end">
-            <button class="btn btn-sm btn-outline-dark py-0 px-2" onclick="openEditTripModal('${t.id}')">
+            <button class="btn btn-sm btn-outline-dark py-0 px-2" onclick="openEditTripModal('${escapeHtml(t.id)}')">
               <i class="fa-solid fa-pen"></i>
             </button>
           </td>
@@ -2755,15 +2771,12 @@
       bootstrap.Modal.getInstance(document.getElementById('editTripModal')).hide();
     }
 
-    // =========================================================================
-    // 8. BOARDING QR SCANNER & COLLAPSIBLE MANUAL CHECK
-    // =========================================================================
     function populateScannerTripSelect() {
       const sel = document.getElementById('scannerTripSelect');
       if (!sel) return;
       const cur = sel.value;
       sel.innerHTML = trips.map(t =>
-        `<option value="${t.id}">${t.tripCode} — ${t.origin} → ${t.destination} (${t.travelDate})</option>`
+        `<option value="${escapeHtml(t.id)}">${escapeHtml(t.tripCode)} — ${escapeHtml(t.origin)} → ${escapeHtml(t.destination)} (${escapeHtml(t.travelDate)})</option>`
       ).join('');
       if (cur && tripsMap[cur]) sel.value = cur;
       populateScannerTicketDropdown();
@@ -2784,15 +2797,15 @@
           options.push({
             seatNo: p.seatNo,
             ticketNo: tNo,
-            label: `ခုံ ${p.seatNo} — ${tNo} — ${p.name} (${b.paymentStatus.toUpperCase()})${brdStatus}`
+            label: `ခုံ ${p.seatNo} — ${tNo} — ${p.name} (${String(b.paymentStatus || '').toUpperCase()})${brdStatus}`
           });
         });
       });
 
-      options.sort((a, b) => a.seatNo.localeCompare(b.seatNo, undefined, { numeric: true }));
+      options.sort((a, b) => String(a.seatNo).localeCompare(String(b.seatNo), undefined, { numeric: true }));
       ticketSel.innerHTML = options.length === 0
         ? `<option value="">-- လက်မှတ်မရှိသေးပါ --</option>`
-        : options.map(o => `<option value="${o.ticketNo}">${o.label}</option>`).join('');
+        : options.map(o => `<option value="${escapeHtml(o.ticketNo)}">${escapeHtml(o.label)}</option>`).join('');
     }
 
     function verifySelectedDropdownTicket() {
@@ -2805,9 +2818,15 @@
       if (token) handleTicketVerification(token);
     }
 
-    function startCameraScanner() {
+    async function startCameraScanner() {
+      try {
+        await ensureQrScannerLibLoaded();
+      } catch (e) {
+        alert('QR Scanner library ခေါ်ယူ၍ မရပါ။');
+        return;
+      }
       if (html5QrScanner) return;
-      html5QrScanner = new Html5Qrcode("qrReaderBox");
+      html5QrScanner = new window.Html5Qrcode("qrReaderBox");
       html5QrScanner.start(
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 240, height: 240 } },
@@ -2819,22 +2838,24 @@
           handleTicketVerification(decodedText);
         },
         () => {}
-      ).catch(err => alert("Camera ဖွင့်မရပါ: " + err));
+      ).catch(err => {
+        html5QrScanner = null;
+        alert("Camera ဖွင့်မရပါ: " + err);
+      });
     }
 
     function stopCameraScanner() {
       if (html5QrScanner) {
-        html5QrScanner.stop().then(() => {
-          html5QrScanner.clear();
-          html5QrScanner = null;
-        });
+        const scannerRef = html5QrScanner;
+        html5QrScanner = null;
+        scannerRef.stop().then(() => scannerRef.clear()).catch(() => {});
       }
     }
 
     function showQrResultPopup(type, title, bodyHtml) {
       const hdr = document.getElementById('qrPopupHeader');
       hdr.className = `modal-header text-white ${type === 'success' ? 'bg-success' : type === 'warning' ? 'bg-warning text-dark' : 'bg-danger'}`;
-      document.getElementById('qrPopupTitle').innerHTML = title;
+      document.getElementById('qrPopupTitle').innerHTML = escapeHtml(title);
       document.getElementById('qrPopupBody').innerHTML = bodyHtml;
       bootstrap.Modal.getOrCreateInstance(document.getElementById('qrScanPopupModal')).show();
     }
@@ -2858,7 +2879,7 @@
       }
 
       if (!targetBooking || passIndex === -1) {
-        const errHtml = `<i class="fa-solid fa-circle-xmark text-danger display-3 mb-2"></i><h5 class="fw-bold text-danger">လက်မှတ် မမှန်ကန်ပါ</h5><div class="font-monospace fw-bold">${lookupToken}</div>`;
+        const errHtml = `<i class="fa-solid fa-circle-xmark text-danger display-3 mb-2"></i><h5 class="fw-bold text-danger">လက်မှတ် မမှန်ကန်ပါ</h5><div class="font-monospace fw-bold">${escapeHtml(lookupToken)}</div>`;
         resBox.innerHTML = `<div class="alert alert-danger p-3 text-center">${errHtml}</div>`;
         showQrResultPopup('danger', 'လက်မှတ် မမှန်ကန်ပါ!', errHtml);
         return;
@@ -2868,36 +2889,38 @@
       const tNo = passenger.ticketNo;
 
       if (targetBooking.paymentStatus !== 'paid') {
-        const warnHtml = `<i class="fa-solid fa-circle-exclamation text-warning display-3 mb-2"></i><h5 class="fw-bold">ငွေမရှင်းရသေးပါ!</h5><div class="fw-bold text-danger">${tNo} (ခုံ: ${passenger.seatNo})</div><div>${passenger.name}</div>`;
+        const warnHtml = `<i class="fa-solid fa-circle-exclamation text-warning display-3 mb-2"></i><h5 class="fw-bold">ငွေမရှင်းရသေးပါ!</h5><div class="fw-bold text-danger">${escapeHtml(tNo)} (ခုံ: ${escapeHtml(passenger.seatNo)})</div><div>${escapeHtml(passenger.name)}</div>`;
         resBox.innerHTML = `<div class="alert alert-warning p-3 text-center">${warnHtml}</div>`;
         showQrResultPopup('warning', 'ငွေမရှင်းရသေးပါ!', warnHtml);
         return;
       }
 
       if (passenger.boarded) {
-        const dupHtml = `<i class="fa-solid fa-ban text-danger display-3 mb-2"></i><h5 class="fw-bold text-danger">တက်ရောက်ပြီးသား လက်မှတ်ဖြစ်ပါသည်!</h5><div class="fw-bold">${tNo} — ခုံ: ${passenger.seatNo}</div><div>${passenger.name}</div><div class="badge bg-danger mt-2">${passenger.boardedAt}</div>`;
+        const dupHtml = `<i class="fa-solid fa-ban text-danger display-3 mb-2"></i><h5 class="fw-bold text-danger">တက်ရောက်ပြီးသား လက်မှတ်ဖြစ်ပါသည်!</h5><div class="fw-bold">${escapeHtml(tNo)} — ခုံ: ${escapeHtml(passenger.seatNo)}</div><div>${escapeHtml(passenger.name)}</div><div class="badge bg-danger mt-2">${escapeHtml(passenger.boardedAt)}</div>`;
         resBox.innerHTML = `<div class="alert alert-danger p-3 text-center">${dupHtml}</div>`;
         showQrResultPopup('danger', 'Already Boarded!', dupHtml);
         return;
       }
 
       const nowStr = new Date().toLocaleString('en-GB');
-      targetBooking.passengers[passIndex].boarded = true;
-      targetBooking.passengers[passIndex].boardedAt = nowStr;
+      const updatedPassengers = targetBooking.passengers.map((item, i) =>
+        i === passIndex ? { ...item, boarded: true, boardedAt: nowStr } : item
+      );
 
       await db.collection('bookings').doc(targetBooking.bookingId).update({
-        passengers: targetBooking.passengers
+        passengers: updatedPassengers
       });
+      targetBooking.passengers = updatedPassengers;
 
       playAlertBell();
       const okHtml = `
         <i class="fa-solid fa-circle-check text-success display-3 mb-2"></i>
-        <div class="fs-4 fw-bold text-danger font-monospace">TICKET: ${tNo}</div>
-        <div class="display-6 fw-bold text-dark my-1">ခုံ: ${passenger.seatNo}</div>
-        <div class="fs-5 fw-bold text-primary">${passenger.name}</div>
-        <div class="small text-secondary">${passenger.nrc} | ${targetBooking.tripCode}</div>
-        <div class="small text-danger fw-semibold mt-1">${targetBooking.boardingPoint || '-'}</div>
-        <div class="badge bg-success mt-3 px-3 py-2">${nowStr}</div>
+        <div class="fs-4 fw-bold text-danger font-monospace">TICKET: ${escapeHtml(tNo)}</div>
+        <div class="display-6 fw-bold text-dark my-1">ခုံ: ${escapeHtml(passenger.seatNo)}</div>
+        <div class="fs-5 fw-bold text-primary">${escapeHtml(passenger.name)}</div>
+        <div class="small text-secondary">${escapeHtml(passenger.nrc)} | ${escapeHtml(targetBooking.tripCode)}</div>
+        <div class="small text-danger fw-semibold mt-1">${escapeHtml(targetBooking.boardingPoint || '-')}</div>
+        <div class="badge bg-success mt-3 px-3 py-2">${escapeHtml(nowStr)}</div>
       `;
       resBox.innerHTML = `<div class="alert alert-success p-3 text-center">${okHtml}</div>`;
       showQrResultPopup('success', 'ကားပေါ်တက်ရောက်ခွင့် အတည်ပြုပြီး', okHtml);
