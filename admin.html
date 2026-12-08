@@ -21,13 +21,14 @@
   <style>
     :root {
       --primary-orange: #ea580c;
+      --primary-orange-dark: #c2410c;
       --dark-slate: #0f172a;
     }
     body {
       font-family: 'Noto Sans Myanmar', sans-serif;
       background-color: #f1f5f9;
       color: #1e293b;
-      padding-bottom: 85px;
+      padding-bottom: 88px;
     }
     /* Admin PIN Lock Overlay */
     #pinLockOverlay {
@@ -42,12 +43,12 @@
     }
     .pin-card {
       background: #ffffff;
-      border-radius: 20px;
+      border-radius: 22px;
       max-width: 390px;
       width: 100%;
-      padding: 30px 24px;
+      padding: 32px 24px;
       border-top: 6px solid var(--primary-orange);
-      box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+      box-shadow: 0 24px 50px rgba(0,0,0,0.45);
     }
     .pin-input-box {
       font-size: 1.75rem;
@@ -62,7 +63,7 @@
       border-color: var(--primary-orange);
       box-shadow: 0 0 0 0.2rem rgba(234, 88, 12, 0.2);
     }
-    /* Header & Transparent Logo */
+    /* Header */
     .admin-header {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       border-bottom: 3px solid var(--primary-orange);
@@ -80,10 +81,12 @@
       font-weight: 600;
       border-radius: 10px;
       padding: 10px 16px;
+      transition: all 0.2s ease;
     }
     .nav-pills .nav-link.active {
       background-color: var(--primary-orange);
       color: #fff;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
     }
     /* Mobile Fixed Bottom Navigation Bar */
     .mobile-bottom-nav {
@@ -97,7 +100,7 @@
       justify-content: space-around;
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
       z-index: 1040;
-      box-shadow: 0 -4px 15px rgba(0,0,0,0.15);
+      box-shadow: 0 -4px 15px rgba(0,0,0,0.2);
     }
     .mobile-nav-btn {
       background: transparent;
@@ -109,19 +112,25 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      padding: 4px 8px;
+      padding: 5px 8px;
+      border-radius: 10px;
       position: relative;
       flex: 1;
+      transition: all 0.15s ease;
     }
     .mobile-nav-btn i {
       font-size: 1.15rem;
     }
     .mobile-nav-btn.active {
+      color: #ffffff;
+      background: rgba(234, 88, 12, 0.22);
+    }
+    .mobile-nav-btn.active i {
       color: #fb923c;
     }
     .mobile-badge {
       position: absolute;
-      top: 0;
+      top: 1px;
       right: 18%;
       font-size: 0.6rem;
       padding: 2px 5px;
@@ -133,12 +142,12 @@
       border: none;
     }
     .btn-orange:hover {
-      background-color: #c2410c;
+      background-color: var(--primary-orange-dark);
       color: #fff;
     }
     .stat-card {
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       border-left: 4px solid var(--primary-orange);
     }
     .completed-dimmed {
@@ -175,7 +184,7 @@
       letter-spacing: 1.5px;
       color: #c2410c;
     }
-    /* Bus Live Preview in Setup (Matches Customer Seat Plan 100%) */
+    /* Bus Live Preview in Setup */
     .bus-preview-chassis {
       max-width: 340px;
       margin: 0 auto;
@@ -202,7 +211,6 @@
       align-items: center;
       justify-content: center;
     }
-    /* Smaller Compact Box for Center/Aisle Seat */
     .preview-seat-aisle {
       height: 26px;
       border-radius: 6px;
@@ -229,6 +237,51 @@
       justify-content: center;
       text-align: center;
     }
+    /* Manifest Visual Seating Plan Styles */
+    .manifest-bus-wrapper {
+      border: 2px solid #1e293b;
+      border-radius: 16px;
+      padding: 14px;
+      background: #ffffff;
+    }
+    .manifest-seat-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 8px;
+      min-height: 76px;
+      background: #f8fafc;
+      font-size: 0.74rem;
+      line-height: 1.25;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .manifest-seat-card.occupied {
+      background: #fff7ed;
+      border-color: #ea580c;
+    }
+    .manifest-seat-card.paid-seat {
+      background: #f0fdf4;
+      border-color: #16a34a;
+    }
+    .manifest-seat-card.aisle-card {
+      border-style: dashed;
+      min-height: 68px;
+      font-size: 0.68rem;
+    }
+    .manifest-door-card {
+      border: 1.5px dashed #0284c7;
+      background: #f0f9ff;
+      color: #0369a1;
+      border-radius: 8px;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-align: center;
+    }
     .toast-container-fixed {
       position: fixed;
       top: 14px;
@@ -245,17 +298,23 @@
       border: 2px solid #cbd5e1;
     }
     .admin-qr-thumb {
-      height: 50px;
-      width: 50px;
+      height: 64px;
+      width: 64px;
       object-fit: contain;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 8px;
       background: #fff;
     }
     @media print {
       body * { visibility: hidden; }
       #manifestPrintArea, #manifestPrintArea * { visibility: visible; }
-      #manifestPrintArea { position: absolute; left: 0; top: 0; width: 100%; }
+      #manifestPrintArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+      }
       .no-print { display: none !important; }
     }
   </style>
@@ -265,9 +324,9 @@
   <!-- ADMIN LOGIN PIN LOCK SCREEN -->
   <div id="pinLockOverlay" class="no-print">
     <div class="pin-card text-center">
-      <img src="logo.png" alt="Universal Travels & Tours" style="height:60px;background:transparent;" class="mb-2" onerror="this.style.display='none'">
+      <img src="logo.png" alt="Universal Travels & Tours" style="height:62px;background:transparent;" class="mb-2" onerror="this.style.display='none'">
       <h5 class="fw-bold text-dark mb-1">Universal Travels & Tours</h5>
-      <p class="small text-muted mb-4">Admin App ဝင်ရောက်ရန် PIN နံပါတ် ရိုက်ထည့်ပါ</p>
+      <p class="small text-muted mb-4">Admin Console ဝင်ရောက်ရန် PIN နံပါတ် ရိုက်ထည့်ပါ</p>
       
       <form id="adminPinLoginForm" onsubmit="verifyAdminPin(event)">
         <div class="mb-3">
@@ -276,7 +335,7 @@
         <div id="pinErrorMsg" class="text-danger small fw-semibold mb-3 d-none">
           <i class="fa-solid fa-circle-exclamation me-1"></i> PIN နံပါတ် မှားယွင်းနေပါသည်။
         </div>
-        <button type="submit" id="btnPinSubmit" class="btn btn-orange w-100 py-2 fs-6 shadow-sm">
+        <button type="submit" id="btnPinSubmit" class="btn btn-orange w-100 py-2 fs-6 shadow-sm rounded-3">
           <i class="fa-solid fa-unlock-keyhole me-2"></i> ဝင်ရောက်မည်
         </button>
       </form>
@@ -334,12 +393,12 @@
       </li>
       <li class="nav-item">
         <button class="nav-link" id="desk-tab-manifest" data-bs-toggle="pill" data-bs-target="#tabManifest" onclick="syncMobileNav('desk-tab-manifest')">
-          <i class="fa-solid fa-clipboard-list me-1"></i> Manifest စာရင်းချုပ်
+          <i class="fa-solid fa-clipboard-list me-1"></i> Manifest (Seating Plan & PDF)
         </button>
       </li>
       <li class="nav-item">
         <button class="nav-link" id="desk-tab-setup" data-bs-toggle="pill" data-bs-target="#tabSetup" onclick="syncMobileNav('desk-tab-setup'); renderLiveBusPreview();">
-          <i class="fa-solid fa-sliders me-1"></i> Setup (ကား/ခရီးစဉ်/QR)
+          <i class="fa-solid fa-sliders me-1"></i> Setup (ကား/ခရီးစဉ်/ငွေလွှဲ)
         </button>
       </li>
       <li class="nav-item">
@@ -384,8 +443,13 @@
 
         <!-- Active Bookings Card -->
         <div class="card border-0 shadow-sm rounded-4 mb-3">
-          <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h6 class="fw-bold mb-0 small"><i class="fa-solid fa-bolt text-warning me-1"></i>လက်ရှိ ဘိုကင်စာရင်းများ</h6>
+          <div class="card-header bg-white py-2.5 py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <h6 class="fw-bold mb-0 small"><i class="fa-solid fa-bolt text-warning me-1"></i>လက်ရှိ ဘိုကင်စာရင်းများ</h6>
+              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.72rem;" onclick="reconcileOrphanedSeats(true)" title="Database မှ ဖျက်လိုက်သော ဘိုကင်ခုံများကို ပြန်ဖွင့်ရန်">
+                <i class="fa-solid fa-rotate me-1"></i>ခုံနေရာ Sync စစ်ရန်
+              </button>
+            </div>
             <div class="d-flex gap-1 w-100 w-md-auto">
               <select id="adminFilterTrip" class="form-select form-select-sm" onchange="renderAdminBookingsTable()">
                 <option value="ALL">ခရီးစဉ်အားလုံး</option>
@@ -440,15 +504,18 @@
       </div>
 
       <!-- =================================================================== -->
-      <!-- TAB 2: PASSENGER MANIFEST                                           -->
+      <!-- TAB 2: PASSENGER MANIFEST (SEATING PLAN + TABLE + PRINT & PDF)      -->
       <!-- =================================================================== -->
       <div class="tab-pane fade" id="tabManifest">
         <div class="card border-0 shadow-sm rounded-4 mb-3 no-print">
           <div class="card-body p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <select id="manifestTripSelect" class="form-select form-select-sm flex-grow-1" style="max-width:480px;" onchange="renderPassengerManifest()"></select>
-            <div class="d-flex gap-2">
+            <select id="manifestTripSelect" class="form-select form-select-sm flex-grow-1" style="max-width:440px;" onchange="renderPassengerManifest()"></select>
+            <div class="d-flex flex-wrap gap-2">
               <button class="btn btn-sm btn-outline-dark" onclick="window.print()">
-                <i class="fa-solid fa-print me-1"></i> Print
+                <i class="fa-solid fa-print me-1"></i> Print ထုတ်ရန်
+              </button>
+              <button id="btnExportManifestPdf" class="btn btn-sm btn-danger" onclick="exportManifestPDF()">
+                <i class="fa-solid fa-file-pdf me-1"></i> PDF ဒေါင်းလုဒ်ဆွဲရန်
               </button>
               <button class="btn btn-sm btn-success" onclick="exportManifestCSV()">
                 <i class="fa-solid fa-file-excel me-1"></i> Excel (CSV)
@@ -460,10 +527,10 @@
         <div id="manifestPrintArea" class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white">
           <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3 flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
-              <img src="logo.png" style="height:42px;background:transparent;" onerror="this.style.display='none'">
+              <img src="logo.png" style="height:44px;width:auto;object-fit:contain;background:transparent;" onerror="this.style.display='none'">
               <div>
                 <h5 class="fw-bold mb-0">Universal Travels & Tours</h5>
-                <div class="text-secondary" style="font-size:0.75rem;">OFFICIAL PASSENGER MANIFEST</div>
+                <div class="text-secondary" style="font-size:0.75rem;">OFFICIAL PASSENGER SEATING MANIFEST</div>
               </div>
             </div>
             <div class="text-md-end small" id="manifestHeaderMeta"></div>
@@ -471,20 +538,31 @@
 
           <div id="manifestSummaryBadges" class="row g-2 mb-3 small"></div>
 
+          <!-- Visual Seating Plan Manifest (Name, NRC, Gender inside each seat) -->
+          <div class="mb-4">
+            <div class="fw-bold small text-dark mb-2">
+              <i class="fa-solid fa-chair text-warning me-1"></i>ထိုင်ခုံအခင်းအကျင်းအလိုက် ခရီးသည်စာရင်း (Seating Plan Manifest)
+            </div>
+            <div id="manifestVisualSeatPlan" class="manifest-bus-wrapper"></div>
+          </div>
+
+          <!-- Summary Table for Quick Reference -->
+          <div class="fw-bold small text-dark mb-2">
+            <i class="fa-solid fa-list-check text-primary me-1"></i>ခုံနံပါတ်အစဉ်လိုက် အသေးစိတ်စာရင်း
+          </div>
           <div class="table-responsive">
-            <table class="table table-bordered align-middle small">
+            <table class="table table-bordered align-middle small mb-0">
               <thead class="table-dark">
                 <tr>
                   <th>ခုံ</th>
                   <th>Ticket No.</th>
-                  <th>Booking</th>
-                  <th>အမည်</th>
-                  <th>မှတ်ပုံတင်</th>
+                  <th>ခရီးသည်အမည်</th>
+                  <th>မှတ်ပုံတင် (NRC)</th>
                   <th>ကျား/မ</th>
                   <th>ဖုန်း</th>
                   <th>ဂိတ်ခွဲ</th>
                   <th>ငွေ</th>
-                  <th>Boarding</th>
+                  <th>Remark</th>
                 </tr>
               </thead>
               <tbody id="manifestTableBody"></tbody>
@@ -494,11 +572,11 @@
       </div>
 
       <!-- =================================================================== -->
-      <!-- TAB 3: SETUP (BUS, TRIPS & PAYMENT QR CODES)                        -->
+      <!-- TAB 3: SETUP (BUS, TRIPS & SINGLE ONLINE PAYMENT ACCOUNT)           -->
       <!-- =================================================================== -->
       <div class="tab-pane fade" id="tabSetup">
         <div class="row g-3">
-          <!-- Left Column: Bus Type + Payment Accounts & QR Codes -->
+          <!-- Left Column: Bus Type + Single Online Payment Account -->
           <div class="col-lg-6">
             <!-- 1. Bus Type Setup & Edit -->
             <div class="card border-0 shadow-sm rounded-4 mb-3">
@@ -599,78 +677,57 @@
                   </div>
 
                   <div class="col-md-5">
-                    <div class="small fw-bold text-center text-secondary mb-1">Live Preview (Customer ပုံစံအတိုင်း)</div>
+                    <div class="small fw-bold text-center text-secondary mb-1">Live Preview</div>
                     <div id="setupLivePreviewBox" class="bus-preview-chassis"></div>
                   </div>
                 </div>
 
                 <hr class="my-2">
-                <div class="small fw-bold text-secondary mb-1">သိမ်းဆည်းပြီးသား ကားအမျိုးအစားများ (ပြန်ပြင်/ဖျက်နိုင်သည်)</div>
+                <div class="small fw-bold text-secondary mb-1">သိမ်းဆည်းပြီးသား ကားအမျိုးအစားများ</div>
                 <div id="savedBusTypesList" class="d-flex flex-column gap-1"></div>
               </div>
             </div>
 
-            <!-- 3. Payment Accounts & QR Codes Setup -->
+            <!-- 3. Single Unified Online Payment Account & QR Code Setup -->
             <div class="card border-0 shadow-sm rounded-4 mb-3">
               <div class="card-header bg-dark text-white py-2 rounded-top-4">
-                <h6 class="mb-0 fw-bold small"><i class="fa-solid fa-qrcode text-warning me-2"></i>၃။ ငွေလက်ခံမည့် KPay / WavePay အကောင့်နှင့် QR Code များ</h6>
+                <h6 class="mb-0 fw-bold small"><i class="fa-solid fa-qrcode text-warning me-2"></i>၃။ Online Payment ငွေလက်ခံမည့် ဖုန်းနံပါတ်နှင့် QR Code</h6>
               </div>
               <div class="card-body">
                 <form onsubmit="savePaymentAccounts(event)">
-                  <!-- KBZPay -->
-                  <div class="p-2 bg-light rounded-3 border mb-2">
-                    <div class="fw-bold small text-primary mb-1">KBZPay (KPay)</div>
-                    <div class="row g-2 mb-1">
-                      <div class="col-6"><input type="text" id="setKpayName" class="form-control form-control-sm" placeholder="အကောင့်အမည်" required></div>
-                      <div class="col-6"><input type="text" id="setKpayPhone" class="form-control form-control-sm" placeholder="09xxxxxxxxx" required></div>
+                  <div class="p-3 bg-light rounded-3 border mb-2">
+                    <div class="fw-bold small text-primary mb-2">
+                      <i class="fa-solid fa-wallet me-1"></i>KPay / WavePay / Mobile Banking အားလုံးအတွက် တစ်ခုတည်းသတ်မှတ်ရန်
                     </div>
-                    <div class="d-flex align-items-center justify-content-between gap-2">
-                      <input type="file" id="fileKpayQr" class="form-control form-control-sm" accept="image/*" onchange="handleAdminQrUpload(event, 'kpay')">
-                      <div id="previewKpayQrBox" class="text-center d-none">
-                        <img id="previewKpayQrImg" src="" class="admin-qr-thumb">
-                        <button type="button" class="btn btn-link btn-sm text-danger p-0 d-block mx-auto" style="font-size:0.65rem;" onclick="removeAdminQr('kpay')">ဖျက်</button>
+                    <div class="row g-2 mb-2">
+                      <div class="col-6">
+                        <label class="form-label small fw-semibold mb-1">အကောင့်အမည်</label>
+                        <input type="text" id="setAccName" class="form-control form-control-sm" placeholder="Universal Travels & Tours" required>
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small fw-semibold mb-1">ငွေလွှဲဖုန်းနံပါတ်</label>
+                        <input type="text" id="setAccPhone" class="form-control form-control-sm" placeholder="09xxxxxxxxx" required>
                       </div>
                     </div>
-                  </div>
-
-                  <!-- WavePay -->
-                  <div class="p-2 bg-light rounded-3 border mb-2">
-                    <div class="fw-bold small mb-1" style="color:#b45309;">WavePay</div>
-                    <div class="row g-2 mb-1">
-                      <div class="col-6"><input type="text" id="setWaveName" class="form-control form-control-sm" placeholder="အကောင့်အမည်" required></div>
-                      <div class="col-6"><input type="text" id="setWavePhone" class="form-control form-control-sm" placeholder="09xxxxxxxxx" required></div>
-                    </div>
                     <div class="d-flex align-items-center justify-content-between gap-2">
-                      <input type="file" id="fileWaveQr" class="form-control form-control-sm" accept="image/*" onchange="handleAdminQrUpload(event, 'wave')">
-                      <div id="previewWaveQrBox" class="text-center d-none">
-                        <img id="previewWaveQrImg" src="" class="admin-qr-thumb">
-                        <button type="button" class="btn btn-link btn-sm text-danger p-0 d-block mx-auto" style="font-size:0.65rem;" onclick="removeAdminQr('wave')">ဖျက်</button>
+                      <div class="flex-grow-1">
+                        <label class="form-label small fw-semibold mb-1">Payment QR Code ပုံတင်ရန်</label>
+                        <input type="file" id="fileAccQr" class="form-control form-control-sm" accept="image/*" onchange="handleAdminQrUpload(event)">
                       </div>
-                    </div>
-                  </div>
-
-                  <!-- AYA / CB Pay -->
-                  <div class="p-2 bg-light rounded-3 border mb-2">
-                    <div class="fw-bold small text-success mb-1">AYA / CB Pay</div>
-                    <div class="row g-2 mb-1">
-                      <div class="col-6"><input type="text" id="setBankName" class="form-control form-control-sm" placeholder="အကောင့်အမည်"></div>
-                      <div class="col-6"><input type="text" id="setBankPhone" class="form-control form-control-sm" placeholder="09xxxxxxxxx"></div>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between gap-2">
-                      <input type="file" id="fileBankQr" class="form-control form-control-sm" accept="image/*" onchange="handleAdminQrUpload(event, 'bank')">
-                      <div id="previewBankQrBox" class="text-center d-none">
-                        <img id="previewBankQrImg" src="" class="admin-qr-thumb">
-                        <button type="button" class="btn btn-link btn-sm text-danger p-0 d-block mx-auto" style="font-size:0.65rem;" onclick="removeAdminQr('bank')">ဖျက်</button>
+                      <div id="previewAccQrBox" class="text-center d-none">
+                        <img id="previewAccQrImg" src="" alt="Payment QR" class="admin-qr-thumb">
+                        <button type="button" class="btn btn-link btn-sm text-danger p-0 d-block mx-auto" style="font-size:0.7rem;" onclick="removeAdminQr()">ဖျက်မည်</button>
                       </div>
                     </div>
                   </div>
 
                   <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1">Customer ထံ ပြသမည့် မှာကြားချက် (Note)</label>
                     <input type="text" id="setPaymentNote" class="form-control form-control-sm" value="ငွေလွှဲရာတွင် Note နေရာ၌ မိမိဖုန်းနံပါတ် ထည့်ရေးပေးပါ။">
                   </div>
 
                   <button type="submit" class="btn btn-orange btn-sm w-100 py-2">
-                    <i class="fa-solid fa-floppy-disk me-1"></i> ငွေလွှဲအကောင့်နှင့် QR များ သိမ်းဆည်းမည်
+                    <i class="fa-solid fa-floppy-disk me-1"></i> ငွေလွှဲအကောင့်နှင့် QR Code သိမ်းဆည်းမည်
                   </button>
                 </form>
               </div>
@@ -727,7 +784,7 @@
                     </div>
                     <div class="col-6" id="trAislePriceBox">
                       <label class="form-label small fw-semibold mb-1 text-danger">အလယ်ခုံ ဈေးနှုန်း (MMK)</label>
-                      <input type="number" id="trAislePrice" class="form-control form-control-sm" placeholder="မတူညီပါက ထည့်ပါ (ဥပမာ 35000)">
+                      <input type="number" id="trAislePrice" class="form-control form-control-sm" placeholder="မတူညီပါက ထည့်ပါ">
                     </div>
                   </div>
 
@@ -750,7 +807,7 @@
                         <th>Code</th>
                         <th>ခရီးစဉ်</th>
                         <th>ရက်/ချိန်</th>
-                        <th>ဈေး (ပုံမှန်/အလယ်)</th>
+                        <th>ဈေး</th>
                         <th>Status</th>
                         <th></th>
                       </tr>
@@ -783,53 +840,62 @@
       </div>
 
       <!-- =================================================================== -->
-      <!-- TAB 4: BOARDING SCANNER                                             -->
+      <!-- TAB 4: BOARDING SCANNER (MANUAL CHECK COLLAPSED BY DEFAULT)         -->
       <!-- =================================================================== -->
       <div class="tab-pane fade" id="tabScanner">
         <div class="row g-3 justify-content-center">
-          <div class="col-lg-5">
-            <div class="card border-0 shadow-sm rounded-4">
-              <div class="card-header bg-dark text-white py-2 rounded-top-4 d-flex justify-content-between align-items-center">
-                <h6 class="mb-0 fw-bold small"><i class="fa-solid fa-camera text-warning me-2"></i>၁။ QR Code Scanner</h6>
+          <!-- Primary: Camera QR Scanner -->
+          <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 mb-3">
+              <div class="card-header bg-dark text-white py-2.5 py-2 rounded-top-4 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold small"><i class="fa-solid fa-camera text-warning me-2"></i>QR Code Scanner ဖြင့် စစ်ဆေးရန်</h6>
                 <div class="d-flex gap-1">
-                  <button class="btn btn-sm btn-success" onclick="startCameraScanner()">ဖွင့်ရန်</button>
+                  <button class="btn btn-sm btn-success fw-semibold" onclick="startCameraScanner()">
+                    <i class="fa-solid fa-play me-1"></i>ဖွင့်ရန်
+                  </button>
                   <button class="btn btn-sm btn-outline-light" onclick="stopCameraScanner()">ပိတ်ရန်</button>
                 </div>
               </div>
               <div class="card-body text-center">
                 <div id="qrReaderBox" style="width: 100%; max-width: 360px; margin: 0 auto;"></div>
-                <p class="small text-muted mt-2 mb-0">QR Code ဖတ်မိသည်နှင့် Pop-up Message တက်လာပါမည်။</p>
+                <p class="small text-muted mt-2 mb-0">လက်မှတ်ပေါ်ရှိ QR Code ကို ကင်မရာဖြင့် ချိန်လိုက်ပါက စစ်ဆေးမှုရလဒ် ချက်ချင်းတက်လာပါမည်။</p>
               </div>
             </div>
-          </div>
 
-          <div class="col-lg-6">
+            <!-- Collapsible Option 2: Manual Check (Collapsed until needed) -->
             <div class="card border-0 shadow-sm rounded-4">
-              <div class="card-header bg-dark text-white py-2 rounded-top-4">
-                <h6 class="mb-0 fw-bold small"><i class="fa-solid fa-hand-pointer text-warning me-2"></i>၂။ ခရီးစဉ်နှင့် လက်မှတ် ရွေးချယ်စစ်ဆေးရန်</h6>
+              <div class="card-header bg-white py-2.5 py-2 rounded-4 d-flex justify-content-between align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#collapseManualBoarding">
+                <span class="fw-bold small text-dark">
+                  <i class="fa-solid fa-keyboard text-warning me-2"></i>QR ဖတ်မရပါက လက်မှတ်နံပါတ်ဖြင့် စစ်ဆေးရန် (Manual Check)
+                </span>
+                <span class="badge bg-light text-dark border">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </span>
               </div>
-              <div class="card-body">
-                <div class="p-3 bg-light rounded-3 border mb-3">
-                  <label class="form-label small fw-bold mb-1">၁။ ခရီးစဉ် ရွေးချယ်ပါ</label>
-                  <select id="scannerTripSelect" class="form-select form-select-sm mb-2" onchange="populateScannerTicketDropdown()"></select>
-                  <label class="form-label small fw-bold mb-1">၂။ ဝယ်ယူထားသော ခုံ / Ticket No. ရွေးချယ်ပါ</label>
-                  <select id="scannerTicketSelect" class="form-select form-select-sm mb-3"></select>
-                  <button class="btn btn-orange btn-sm w-100 py-2" onclick="verifySelectedDropdownTicket()">
-                    <i class="fa-solid fa-user-check me-1"></i> ရွေးထားသော လက်မှတ်ကို အတည်ပြုမည်
-                  </button>
-                </div>
+              <div id="collapseManualBoarding" class="collapse">
+                <div class="card-body border-top">
+                  <div class="p-3 bg-light rounded-3 border mb-3">
+                    <label class="form-label small fw-bold mb-1">၁။ ခရီးစဉ် ရွေးချယ်ပါ</label>
+                    <select id="scannerTripSelect" class="form-select form-select-sm mb-2" onchange="populateScannerTicketDropdown()"></select>
+                    <label class="form-label small fw-bold mb-1">၂။ ဝယ်ယူထားသော ခုံ / Ticket No. ရွေးချယ်ပါ</label>
+                    <select id="scannerTicketSelect" class="form-select form-select-sm mb-3"></select>
+                    <button class="btn btn-orange btn-sm w-100 py-2" onclick="verifySelectedDropdownTicket()">
+                      <i class="fa-solid fa-user-check me-1"></i> ရွေးထားသော လက်မှတ်ကို အတည်ပြုမည်
+                    </button>
+                  </div>
 
-                <div class="p-3 bg-light rounded-3 border">
-                  <label class="form-label small fw-bold mb-1">Ticket No. တိုက်ရိုက်ရိုက်ထည့်ရန်</label>
-                  <div class="input-group input-group-sm">
-                    <input type="text" id="manualTokenInput" class="form-control text-uppercase" placeholder="ဥပမာ - UT4829A1">
-                    <button class="btn btn-dark px-3" onclick="verifyManualToken()">စစ်ဆေးမည်</button>
+                  <div class="p-3 bg-light rounded-3 border">
+                    <label class="form-label small fw-bold mb-1">Ticket No. တိုက်ရိုက်ရိုက်ထည့်ရန်</label>
+                    <div class="input-group input-group-sm">
+                      <input type="text" id="manualTokenInput" class="form-control text-uppercase" placeholder="ဥပမာ - UT4829A1">
+                      <button class="btn btn-dark px-3" onclick="verifyManualToken()">စစ်ဆေးမည်</button>
+                    </div>
                   </div>
                 </div>
-
-                <div id="scanResultContainer" class="mt-3"></div>
               </div>
             </div>
+
+            <div id="scanResultContainer" class="mt-3"></div>
           </div>
         </div>
       </div>
@@ -858,7 +924,7 @@
     </button>
   </nav>
 
-  <!-- MODAL 1: EDIT PASSENGERS, VIEW PAYMENT SLIP & EXPORT JPG -->
+  <!-- MODAL 1: EDIT PASSENGERS, REMARK, VIEW PAYMENT SLIP & EXPORT JPG -->
   <div class="modal fade" id="bookingManageModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 rounded-4">
@@ -894,6 +960,13 @@
               <label class="form-label small fw-semibold mb-1">ငွေပေးချေမှု</label>
               <input type="text" id="mdlPaymentMethod" class="form-control form-control-sm" readonly>
             </div>
+            <!-- Remark Paragraph Field -->
+            <div class="col-12 mt-2">
+              <label class="form-label small fw-semibold mb-1">
+                <i class="fa-solid fa-comment-dots text-primary me-1"></i>မှတ်ချက် (Remark)
+              </label>
+              <textarea id="mdlRemark" class="form-control form-control-sm" rows="3" placeholder="ခရီးသည်နှင့် ပတ်သက်သော မှတ်ချက်များ (ဥပမာ - ကလေးပါသည်၊ ဂိတ်တွင် ငွေထပ်ရှင်းရန်ကျန်၊ ခုံပြောင်းလဲမှု စသည်)..."></textarea>
+            </div>
           </div>
 
           <div id="mdlSlipSection" class="mb-3 pb-3 border-bottom text-center d-none">
@@ -904,10 +977,15 @@
           <div id="mdlPassengersList" class="d-flex flex-column gap-2"></div>
         </div>
         <div class="modal-footer justify-content-between">
-          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">ပိတ်မည်</button>
-          <button type="button" class="btn btn-sm btn-orange px-3" onclick="saveBookingUpdates()">
-            <i class="fa-solid fa-floppy-disk me-1"></i> သိမ်းဆည်းမည်
+          <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCurrentBooking()">
+            <i class="fa-solid fa-trash me-1"></i> ဘိုကင်ဖျက်မည်
           </button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">ပိတ်မည်</button>
+            <button type="button" class="btn btn-sm btn-orange px-3" onclick="saveBookingUpdates()">
+              <i class="fa-solid fa-floppy-disk me-1"></i> သိမ်းဆည်းမည်
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1061,6 +1139,7 @@
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <!-- Firebase v10 Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -1071,20 +1150,19 @@
     // 1. FIREBASE CONFIGURATION + LOW-READ OPTIMIZATION
     // =========================================================================
     const firebaseConfig = {
-  apiKey: "AIzaSyBSDvZ8XrVuvD8Pl-Lvfgzddf3ql6huwBw",
-  authDomain: "my-apps-3b25d.firebaseapp.com",
-  projectId: "my-apps-3b25d",
-  storageBucket: "my-apps-3b25d.firebasestorage.app",
-  messagingSenderId: "687230598862",
-  appId: "1:687230598862:web:34991e11cceaca97cdda9f"
-};
+      apiKey: "AIzaSyCnQcsv8TekFkOyOPnb3UWZytPq7zBxLfI",
+      authDomain: "my-apps-a87a3.firebaseapp.com",
+      projectId: "my-apps-a87a3",
+      storageBucket: "my-apps-a87a3.firebasestorage.app",
+      messagingSenderId: "880270085984",
+      appId: "1:880270085984:web:94d1895bd28335abaf1805"
+    };
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
     try {
       db.settings({ experimentalForceLongPolling: true });
-      db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
     } catch (e) {}
 
     function normalizeDigits(str) {
@@ -1165,7 +1243,7 @@
     let html5QrScanner = null;
     let lastScannedCode = "";
     let lastScannedTime = 0;
-    let adminQrImages = { kpay: "", wave: "", bank: "" };
+    let adminQrImage = "";
     let activeAdminTicketPrintData = null;
 
     const formatMMK = (n) => Number(n || 0).toLocaleString('en-US') + ' MMK';
@@ -1246,7 +1324,7 @@
     }
 
     // =========================================================================
-    // 3. OPTIMIZED LISTENERS (STARTED ONLY AFTER PIN UNLOCK)
+    // 3. OPTIMIZED LISTENERS + ORPHANED SEAT RECONCILIATION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       if (window.location.protocol === 'file:') {
@@ -1276,17 +1354,11 @@
 
         if (payDoc.exists) {
           const d = payDoc.data();
-          document.getElementById('setKpayName').value = d.kpayName || '';
-          document.getElementById('setKpayPhone').value = d.kpayPhone || '';
-          document.getElementById('setWaveName').value = d.waveName || '';
-          document.getElementById('setWavePhone').value = d.wavePhone || '';
-          document.getElementById('setBankName').value = d.bankName || '';
-          document.getElementById('setBankPhone').value = d.bankPhone || '';
+          document.getElementById('setAccName').value = d.accName || d.kpayName || '';
+          document.getElementById('setAccPhone').value = d.accPhone || d.kpayPhone || '';
           document.getElementById('setPaymentNote').value = d.paymentNote || '';
-          adminQrImages.kpay = d.kpayQr || "";
-          adminQrImages.wave = d.waveQr || "";
-          adminQrImages.bank = d.bankQr || "";
-          updateAdminQrPreviews();
+          adminQrImage = d.accQr || d.kpayQr || "";
+          updateAdminQrPreview();
         }
 
         busTypes = [];
@@ -1329,7 +1401,50 @@
         renderPassengerManifest();
         populateScannerTicketDropdown();
         updateDashboardKPIs();
+        // Auto-sync orphaned seats if test bookings were deleted directly in Firebase Console
+        reconcileOrphanedSeats(false);
       }, err => setDbConnectionStatus('error', err.message));
+    }
+
+    // Fix: Free seats in `trips` if corresponding `bookings` doc was deleted from Firebase Console
+    async function reconcileOrphanedSeats(showAlert = false) {
+      const validBookingMap = {};
+      bookings.forEach(b => {
+        if (b.paymentStatus !== 'cancelled') {
+          validBookingMap[b.bookingId] = b;
+        }
+      });
+
+      let fixedTripsCount = 0;
+      const activeTripsList = trips.filter(t => (t.status || 'active') === 'active');
+
+      for (const trip of activeTripsList) {
+        const seats = trip.seats || {};
+        let hasChanges = false;
+        const updatedSeats = { ...seats };
+
+        for (const [seatNo, sData] of Object.entries(updatedSeats)) {
+          if (sData && (sData.status === 'booked' || sData.status === 'paid')) {
+            const bId = sData.bookingId;
+            if (!bId || !validBookingMap[bId]) {
+              updatedSeats[seatNo] = { status: 'available' };
+              hasChanges = true;
+            }
+          }
+        }
+
+        if (hasChanges) {
+          await db.collection('trips').doc(trip.id).update({ seats: updatedSeats });
+          trip.seats = updatedSeats;
+          fixedTripsCount++;
+        }
+      }
+
+      if (showAlert) {
+        alert(fixedTripsCount > 0
+          ? `Database မှ ဖျက်လိုက်သော ဘိုကင်ခုံများကို ခရီးစဉ် (${fixedTripsCount}) ခုတွင် ပြန်လည်ဖွင့်ပေးပြီးပါပြီ။`
+          : 'ခုံနေရာအားလုံး Database နှင့် ကိုက်ညီမှုရှိပါသည်။');
+      }
     }
 
     async function loadCompletedTripsOnDemand() {
@@ -1400,24 +1515,21 @@
     }
 
     // =========================================================================
-    // 4. PAYMENT ACCOUNTS & QR CODES
+    // 4. SINGLE UNIFIED ONLINE PAYMENT ACCOUNT & QR CODE
     // =========================================================================
-    function updateAdminQrPreviews() {
-      ['kpay', 'wave', 'bank'].forEach(type => {
-        const cap = type.charAt(0).toUpperCase() + type.slice(1);
-        const box = document.getElementById(`preview${cap}QrBox`);
-        const img = document.getElementById(`preview${cap}QrImg`);
-        if (adminQrImages[type]) {
-          img.src = adminQrImages[type];
-          box.classList.remove('d-none');
-        } else {
-          img.src = '';
-          box.classList.add('d-none');
-        }
-      });
+    function updateAdminQrPreview() {
+      const box = document.getElementById('previewAccQrBox');
+      const img = document.getElementById('previewAccQrImg');
+      if (adminQrImage) {
+        img.src = adminQrImage;
+        box.classList.remove('d-none');
+      } else {
+        img.src = '';
+        box.classList.add('d-none');
+      }
     }
 
-    function handleAdminQrUpload(event, type) {
+    function handleAdminQrUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1433,38 +1545,37 @@
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          adminQrImages[type] = canvas.toDataURL('image/jpeg', 0.85);
-          updateAdminQrPreviews();
+          adminQrImage = canvas.toDataURL('image/jpeg', 0.85);
+          updateAdminQrPreview();
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function removeAdminQr(type) {
-      adminQrImages[type] = "";
-      updateAdminQrPreviews();
+    function removeAdminQr() {
+      adminQrImage = "";
+      document.getElementById('fileAccQr').value = "";
+      updateAdminQrPreview();
     }
 
     async function savePaymentAccounts(e) {
       e.preventDefault();
+      const accName = document.getElementById('setAccName').value.trim();
+      const accPhone = normalizeDigits(document.getElementById('setAccPhone').value.trim());
+      const paymentNote = document.getElementById('setPaymentNote').value.trim();
+
       await db.collection('app_settings').doc('payment_accounts').set({
-        kpayName: document.getElementById('setKpayName').value.trim(),
-        kpayPhone: document.getElementById('setKpayPhone').value.trim(),
-        kpayQr: adminQrImages.kpay || "",
-        waveName: document.getElementById('setWaveName').value.trim(),
-        wavePhone: document.getElementById('setWavePhone').value.trim(),
-        waveQr: adminQrImages.wave || "",
-        bankName: document.getElementById('setBankName').value.trim(),
-        bankPhone: document.getElementById('setBankPhone').value.trim(),
-        bankQr: adminQrImages.bank || "",
-        paymentNote: document.getElementById('setPaymentNote').value.trim()
+        accName,
+        accPhone,
+        accQr: adminQrImage || "",
+        paymentNote
       }, { merge: true });
-      alert('ငွေလွှဲအကောင့်နှင့် QR Code ပုံများ သိမ်းဆည်းပြီးပါပြီ။');
+      alert('ငွေလွှဲအကောင့်နှင့် QR Code ပုံ သိမ်းဆည်းပြီးပါပြီ။');
     }
 
     // =========================================================================
-    // 5. BOOKINGS MANAGEMENT & NATIVE CANVAS JPG GENERATOR
+    // 5. BOOKINGS MANAGEMENT, REMARK, DELETE & NATIVE CANVAS JPG GENERATOR
     // =========================================================================
     function renderAdminBookingsTable() {
       const tripFilter = document.getElementById('adminFilterTrip').value;
@@ -1500,7 +1611,7 @@
       const seatsTags = (b.passengers || []).map(p => {
         const tNo = p.ticketNo || '';
         const brd = p.boarded ? `<i class="fa-solid fa-circle-check text-success ms-1"></i>` : '';
-        const aisleMark = p.isAisle ? ' [အလယ်ခုံ]' : '';
+        const aisleMark = p.isAisle ? ' [အလယ်]' : '';
         return `<span class="badge bg-light text-dark border me-1 mb-1">${p.seatNo}${aisleMark} • ${tNo}${brd}</span>`;
       }).join('');
 
@@ -1514,6 +1625,10 @@
         ? `<span class="badge bg-info text-dark d-block mt-1">ပြေစာပါသည်</span>`
         : '';
 
+      const remarkPreview = b.remark
+        ? `<div class="text-primary mt-1" style="font-size:0.7rem;"><i class="fa-solid fa-comment-dots me-1"></i>${b.remark}</div>`
+        : '';
+
       return `
         <tr class="${isDimmed ? 'completed-dimmed' : ''}">
           <td class="fw-bold font-monospace">${b.bookingId}</td>
@@ -1525,6 +1640,7 @@
           <td>
             <div class="fw-semibold">${b.contactName}</div>
             <a href="tel:${b.contactPhone}" class="text-decoration-none">${b.contactPhone}</a>
+            ${remarkPreview}
           </td>
           <td>${seatsTags}</td>
           <td>
@@ -1551,7 +1667,8 @@
       document.getElementById('mdlContactPhone').value = b.contactPhone || '';
       document.getElementById('mdlPaymentStatus').value = b.paymentStatus || 'pending';
       document.getElementById('mdlBoardingPoint').value = b.boardingPoint || '';
-      document.getElementById('mdlPaymentMethod').value = b.paymentMethod || 'N/A';
+      document.getElementById('mdlPaymentMethod').value = b.paymentMethod || 'Online Payment';
+      document.getElementById('mdlRemark').value = b.remark || '';
 
       const slipSec = document.getElementById('mdlSlipSection');
       const slipImg = document.getElementById('mdlSlipImage');
@@ -1614,8 +1731,9 @@
       if (!currentEditingBooking) return;
       const newStatus = document.getElementById('mdlPaymentStatus').value;
       const contactName = document.getElementById('mdlContactName').value.trim();
-      const contactPhone = document.getElementById('mdlContactPhone').value.trim();
+      const contactPhone = normalizeDigits(document.getElementById('mdlContactPhone').value.trim());
       const boardingPoint = document.getElementById('mdlBoardingPoint').value.trim();
+      const remark = document.getElementById('mdlRemark').value.trim();
 
       const bRef = db.collection('bookings').doc(currentEditingBooking.bookingId);
       const tRef = db.collection('trips').doc(currentEditingBooking.tripId);
@@ -1645,14 +1763,41 @@
             contactName,
             contactPhone,
             boardingPoint,
+            remark,
             paymentStatus: newStatus,
             passengers: currentEditingBooking.passengers
           });
         });
 
         currentEditingBooking.paymentStatus = newStatus;
+        currentEditingBooking.remark = remark;
         renderModalPassengers();
-        alert('သိမ်းဆည်းပြီးပါပြီ။ တစ်ခုံချင်းစီအတွက် JPG Ticket ထုတ်ယူနိုင်ပါပြီ။');
+        alert('သိမ်းဆည်းပြီးပါပြီ။');
+      } catch (e) {
+        alert('Error: ' + e.message);
+      }
+    }
+
+    async function deleteCurrentBooking() {
+      if (!currentEditingBooking) return;
+      if (!confirm(`Booking No. (${currentEditingBooking.bookingId}) ကို အပြီးဖျက်ပစ်ပြီး ခုံနေရာများ ပြန်ဖွင့်ရန် သေချာပါသလား?`)) return;
+
+      const bRef = db.collection('bookings').doc(currentEditingBooking.bookingId);
+      const tRef = db.collection('trips').doc(currentEditingBooking.tripId);
+
+      try {
+        await db.runTransaction(async (tx) => {
+          const tDoc = await tx.get(tRef);
+          if (tDoc.exists) {
+            const seats = tDoc.data().seats || {};
+            (currentEditingBooking.passengers || []).forEach(p => {
+              seats[p.seatNo] = { status: 'available' };
+            });
+            tx.update(tRef, { seats });
+          }
+          tx.delete(bRef);
+        });
+        bootstrap.Modal.getInstance(document.getElementById('bookingManageModal')).hide();
       } catch (e) {
         alert('Error: ' + e.message);
       }
@@ -1772,14 +1917,10 @@
               const maxW = 100, maxH = 85;
               const imgRatio = logoImg.width / logoImg.height;
               let drawW = maxW, drawH = maxH;
-              if (imgRatio > 1) {
-                drawH = maxW / imgRatio;
-              } else {
-                drawW = maxH * imgRatio;
-              }
+              if (imgRatio > 1) drawH = maxW / imgRatio;
+              else drawW = maxH * imgRatio;
               const drawX = 36 + (maxW - drawW) / 2;
               const drawY = 28 + (maxH - drawH) / 2;
-
               ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
               textStartX = 146;
             } catch (e) {}
@@ -1904,7 +2045,7 @@
     }
 
     // =========================================================================
-    // 6. PASSENGER MANIFEST
+    // 6. PASSENGER MANIFEST (VISUAL SEATING PLAN + TABLE + PRINT & PDF)
     // =========================================================================
     function populateManifestDropdown() {
       const sel = document.getElementById('manifestTripSelect');
@@ -1922,9 +2063,11 @@
       const tbody = document.getElementById('manifestTableBody');
       const metaEl = document.getElementById('manifestHeaderMeta');
       const summaryEl = document.getElementById('manifestSummaryBadges');
+      const visualBox = document.getElementById('manifestVisualSeatPlan');
 
       if (!trip) {
-        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted">ခရီးစဉ် မရှိသေးပါ။</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">ခရီးစဉ် မရှိသေးပါ။</td></tr>`;
+        visualBox.innerHTML = `<div class="text-center text-muted py-3 small">ခရီးစဉ် မရှိသေးပါ။</div>`;
         return;
       }
 
@@ -1935,9 +2078,11 @@
 
       const tripBookings = bookings.filter(b => b.tripId === trip.id && b.paymentStatus !== 'cancelled');
       const seatRows = [];
+      const seatPassengerMap = {};
+
       tripBookings.forEach(b => {
         (b.passengers || []).forEach(p => {
-          seatRows.push({
+          const item = {
             seatNo: p.seatNo,
             isAisle: Boolean(p.isAisle),
             ticketNo: p.ticketNo || '-',
@@ -1948,25 +2093,27 @@
             phone: b.contactPhone,
             boardingPoint: b.boardingPoint || '-',
             paymentStatus: b.paymentStatus,
-            boarded: Boolean(p.boarded),
-            boardedAt: p.boardedAt || ''
-          });
+            remark: b.remark || ''
+          };
+          seatRows.push(item);
+          seatPassengerMap[p.seatNo] = item;
         });
       });
 
       seatRows.sort((a, b) => a.seatNo.localeCompare(b.seatNo, undefined, { numeric: true }));
       const totalSeats = Number(trip.totalSeats || 40) + (trip.hasAisleSeats ? Number(trip.aisleSeatCount || 0) : 0);
-      const boardedCount = seatRows.filter(r => r.boarded).length;
 
       summaryEl.innerHTML = `
-        <div class="col-6 col-md-3"><div class="p-2 border rounded bg-light text-center">စုစုပေါင်း: <strong>${totalSeats}</strong></div></div>
-        <div class="col-6 col-md-3"><div class="p-2 border rounded bg-light text-center">ရောင်းပြီး: <strong>${seatRows.length}</strong></div></div>
-        <div class="col-6 col-md-3"><div class="p-2 border rounded bg-light text-center">ကျန်ခုံ: <strong>${Math.max(0, totalSeats - seatRows.length)}</strong></div></div>
-        <div class="col-6 col-md-3"><div class="p-2 border rounded bg-light text-center">တက်ပြီး: <strong class="text-success">${boardedCount}</strong></div></div>
+        <div class="col-4"><div class="p-2 border rounded bg-light text-center">စုစုပေါင်းခုံ: <strong>${totalSeats}</strong></div></div>
+        <div class="col-4"><div class="p-2 border rounded bg-light text-center">ရောင်းပြီး: <strong>${seatRows.length}</strong></div></div>
+        <div class="col-4"><div class="p-2 border rounded bg-light text-center">ခုံအလွတ်: <strong>${Math.max(0, totalSeats - seatRows.length)}</strong></div></div>
       `;
 
+      // Render Visual Seating Plan Manifest
+      renderManifestVisualPlan(trip, seatPassengerMap);
+
       if (seatRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted">ခရီးသည်စာရင်း မရှိသေးပါ။</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">ခရီးသည်စာရင်း မရှိသေးပါ။</td></tr>`;
         return;
       }
 
@@ -1974,16 +2121,179 @@
         <tr>
           <td class="fw-bold text-center">${r.seatNo}${r.isAisle ? ' <span class="badge bg-warning text-dark">အလယ်</span>' : ''}</td>
           <td class="fw-bold font-monospace text-danger">${r.ticketNo}</td>
-          <td class="font-monospace">${r.bookingId}</td>
           <td class="fw-semibold">${r.name}</td>
           <td>${r.nrc}</td>
           <td>${r.gender}</td>
           <td>${r.phone}</td>
           <td>${r.boardingPoint}</td>
-          <td>${r.paymentStatus === 'paid' ? 'Paid' : 'Pending'}</td>
-          <td>${r.boarded ? `<span class="text-success fw-bold">တက်ပြီး</span>` : '-'}</td>
+          <td>${r.paymentStatus === 'paid' ? '<span class="text-success fw-bold">Paid</span>' : 'Pending'}</td>
+          <td>${r.remark || '-'}</td>
         </tr>
       `).join('');
+    }
+
+    function renderManifestVisualPlan(trip, seatPassengerMap) {
+      const visualBox = document.getElementById('manifestVisualSeatPlan');
+      const bt = busTypes.find(x => x.id === trip.busTypeId) || {};
+
+      const steering = trip.steering ?? bt.steering ?? 'LHD';
+      const layoutPattern = trip.layoutPattern ?? bt.layoutPattern ?? '2-2';
+      const totalSeats = Number(trip.totalSeats ?? bt.totalSeats ?? 36);
+      const numberingStyle = trip.numberingStyle ?? bt.numberingStyle ?? 'ALPHA';
+      const doorSystem = trip.doorSystem ?? bt.doorSystem ?? 'FRONT_ONLY';
+      const midDoorRow = Number(trip.midDoorRow ?? bt.midDoorRow ?? 5);
+      const hasToilet = Boolean(trip.hasToilet ?? bt.hasToilet);
+      const backRowFull = Boolean(trip.backRowFull ?? bt.backRowFull);
+      const hasAisleSeats = Boolean(trip.hasAisleSeats ?? bt.hasAisleSeats);
+      const aisleSeatCount = hasAisleSeats ? Number(trip.aisleSeatCount ?? bt.aisleSeatCount ?? 0) : 0;
+
+      let leftCols = 2, rightCols = 2;
+      if (layoutPattern === '2-1') { leftCols = 2; rightCols = 1; }
+      else if (layoutPattern === '1-2') { leftCols = 1; rightCols = 2; }
+      else if (layoutPattern === '1-1') { leftCols = 1; rightCols = 1; }
+
+      const seatsPerStandardRow = leftCols + rightCols;
+      const aisleCol = leftCols + 1;
+      const totalCols = leftCols + 1 + rightCols;
+      const doorSide = steering === 'LHD' ? 'RIGHT' : 'LEFT';
+
+      const colWidths = [];
+      for (let c = 1; c <= totalCols; c++) {
+        colWidths.push(c === aisleCol ? '0.88fr' : '1fr');
+      }
+      const gridTemplate = colWidths.join(' ');
+
+      const hasFrontDoor = (doorSystem === 'FRONT_ONLY' || doorSystem === 'FRONT_MID' || doorSystem === 'FRONT_REAR');
+      const hasMidDoor = (doorSystem === 'MID_ONLY' || doorSystem === 'FRONT_MID');
+      const hasRearDoor = (doorSystem === 'FRONT_REAR');
+
+      let html = `
+        <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom small fw-bold">
+          ${steering === 'LHD'
+            ? `<span class="badge bg-dark">ယာဉ်မောင်း (ဘယ်မောင်း)</span>${hasFrontDoor ? `<span class="badge bg-info text-dark">အရှေ့တံခါးပေါက်</span>` : `<span></span>`}`
+            : `${hasFrontDoor ? `<span class="badge bg-info text-dark">အရှေ့တံခါးပေါက်</span>` : `<span></span>`}<span class="badge bg-dark">ယာဉ်မောင်း (ညာမောင်း)</span>`
+          }
+        </div>
+      `;
+
+      const buildSeatCell = (seatNo, isAisle = false) => {
+        const p = seatPassengerMap[seatNo];
+        if (!p) {
+          return `
+            <div class="manifest-seat-card ${isAisle ? 'aisle-card' : ''}">
+              <div class="d-flex justify-content-between">
+                <strong class="text-secondary">${seatNo}</strong>
+                <span class="text-muted" style="font-size:0.65rem;">အလွတ်</span>
+              </div>
+              <div class="text-muted" style="font-size:0.65rem;">-</div>
+            </div>
+          `;
+        }
+        const statusCls = p.paymentStatus === 'paid' ? 'paid-seat' : 'occupied';
+        return `
+          <div class="manifest-seat-card ${statusCls} ${isAisle ? 'aisle-card' : ''}">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-1 mb-1">
+              <strong class="text-dark">${seatNo}</strong>
+              <span class="badge ${p.gender === 'ကျား' ? 'bg-primary' : p.gender === 'မ' ? 'bg-danger' : 'bg-warning text-dark'}" style="font-size:0.62rem;">${p.gender}</span>
+            </div>
+            <div class="fw-bold text-dark text-truncate" title="${p.name}">${p.name}</div>
+            <div class="text-secondary text-truncate" style="font-size:0.66rem;" title="${p.nrc}">${p.nrc}</div>
+          </div>
+        `;
+      };
+
+      let seatCounter = 1;
+      let aisleCounter = 1;
+      let rowIndex = 0;
+
+      while (seatCounter <= totalSeats && rowIndex < 30) {
+        const currentRowNum = rowIndex + 1;
+        const rowLetter = String.fromCharCode(65 + (rowIndex % 26)) + (rowIndex >= 26 ? Math.floor(rowIndex / 26) : '');
+        const remaining = totalSeats - seatCounter + 1;
+        const isLastFullRow = backRowFull && remaining === (seatsPerStandardRow + 1);
+        const isMidDoorRow = (hasMidDoor && currentRowNum === midDoorRow);
+
+        html += `<div style="display:grid;grid-template-columns:${gridTemplate};gap:6px;margin-bottom:6px;align-items:stretch;">`;
+
+        let colSeatIdx = 1;
+        for (let c = 1; c <= totalCols; c++) {
+          const isLeftSide = c <= leftCols;
+          const isRightSide = c > aisleCol;
+          const isAisle = c === aisleCol;
+
+          if (isAisle) {
+            if (isLastFullRow && seatCounter <= totalSeats) {
+              const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
+              html += buildSeatCell(sLabel, false);
+              seatCounter++;
+              colSeatIdx++;
+            } else if (hasAisleSeats && !isMidDoorRow && aisleCounter <= aisleSeatCount) {
+              html += buildSeatCell(`M${aisleCounter}`, true);
+              aisleCounter++;
+            } else {
+              html += `<div class="d-flex align-items-center justify-content-center text-muted small fw-bold">${rowLetter}</div>`;
+            }
+            continue;
+          }
+
+          if (isMidDoorRow && ((doorSide === 'LEFT' && isLeftSide) || (doorSide === 'RIGHT' && isRightSide))) {
+            if ((doorSide === 'LEFT' && c === 1) || (doorSide === 'RIGHT' && c === totalCols)) {
+              html += `<div class="manifest-door-card">အလယ်တံခါး</div>`;
+            } else if (hasToilet) {
+              html += `<div class="manifest-door-card" style="border-color:#64748b;color:#334155;">သန့်စင်ခန်း (WC)</div>`;
+            } else {
+              html += `<div class="manifest-door-card">လှေကား</div>`;
+            }
+            continue;
+          }
+
+          if (seatCounter <= totalSeats) {
+            const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
+            html += buildSeatCell(sLabel, false);
+            seatCounter++;
+            colSeatIdx++;
+          } else {
+            html += `<div></div>`;
+          }
+        }
+        html += `</div>`;
+        rowIndex++;
+      }
+
+      if (hasRearDoor) {
+        const doorHtml = `<span class="badge bg-info text-dark">အနောက်တံခါးပေါက်</span>`;
+        const wcHtml = hasToilet ? `<span class="badge bg-secondary">သန့်စင်ခန်း (WC)</span>` : `<span></span>`;
+        html += `<div class="d-flex justify-content-between pt-2 mt-2 border-top">
+          ${doorSide === 'LEFT' ? (doorHtml + wcHtml) : (wcHtml + doorHtml)}
+        </div>`;
+      }
+
+      visualBox.innerHTML = html;
+    }
+
+    async function exportManifestPDF() {
+      const tripId = document.getElementById('manifestTripSelect').value;
+      const trip = tripsMap[tripId];
+      if (!trip) return;
+
+      const btn = document.getElementById('btnExportManifestPdf');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> PDF ထုတ်နေသည်...`;
+
+      try {
+        const element = document.getElementById('manifestPrintArea');
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: `Manifest-${trip.tripCode}-${trip.travelDate}.pdf`,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        await html2pdf().set(opt).from(element).save();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-file-pdf me-1"></i> PDF ဒေါင်းလုဒ်ဆွဲရန်`;
+      }
     }
 
     function exportManifestCSV() {
@@ -1992,7 +2302,7 @@
       if (!trip) return;
 
       const tripBookings = bookings.filter(b => b.tripId === trip.id && b.paymentStatus !== 'cancelled');
-      const rows = [["Seat No", "Seat Type", "Ticket No", "Booking No", "Passenger Name", "NRC", "Gender", "Phone", "Boarding Point", "Payment", "Boarding Status"]];
+      const rows = [["Seat No", "Seat Type", "Ticket No", "Booking No", "Passenger Name", "NRC", "Gender", "Phone", "Boarding Point", "Payment", "Remark"]];
 
       tripBookings.forEach(b => {
         (b.passengers || []).forEach(p => {
@@ -2002,7 +2312,8 @@
             `"${(p.nrc || '').replace(/"/g, '""')}"`,
             p.gender, b.contactPhone,
             `"${(b.boardingPoint || '').replace(/"/g, '""')}"`,
-            b.paymentStatus, p.boarded ? `Boarded (${p.boardedAt})` : 'Not Boarded'
+            b.paymentStatus,
+            `"${(b.remark || '').replace(/"/g, '""')}"`
           ]);
         });
       });
@@ -2023,7 +2334,6 @@
       document.getElementById('btAisleCountWrapper').classList.toggle('d-none', !checked);
     }
 
-    // Unified Seat Plan Renderer (Exact Match with Customer index.html)
     function renderLiveBusPreview() {
       const steering = document.getElementById('btSteering').value;
       const layoutPattern = document.getElementById('btLayout').value;
@@ -2049,7 +2359,6 @@
       const totalCols = leftCols + 1 + rightCols;
       const doorSide = steering === 'LHD' ? 'RIGHT' : 'LEFT';
 
-      // Build grid template with narrower aisle column (0.75fr)
       const colWidths = [];
       for (let c = 1; c <= totalCols; c++) {
         colWidths.push(c === aisleCol ? '0.78fr' : '1fr');
@@ -2168,12 +2477,10 @@
       };
 
       if (editId) {
-        // Update existing bus type
         await db.collection('bus_types').doc(editId).update(btPayload);
         const idx = busTypes.findIndex(x => x.id === editId);
         if (idx > -1) busTypes[idx] = { id: editId, ...btPayload };
 
-        // Also sync updated layout to any active trips using this busTypeId
         const linkedTrips = trips.filter(t => t.busTypeId === editId && (t.status || 'active') === 'active');
         for (const lt of linkedTrips) {
           const syncFields = {
@@ -2192,7 +2499,6 @@
           await db.collection('trips').doc(lt.id).update(syncFields);
           Object.assign(lt, syncFields);
         }
-
         alert('ကားအမျိုးအစား ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ။');
       } else {
         const docRef = await db.collection('bus_types').add(btPayload);
@@ -2450,7 +2756,7 @@
     }
 
     // =========================================================================
-    // 8. BOARDING QR SCANNER & POP-UP VERIFICATION
+    // 8. BOARDING QR SCANNER & COLLAPSIBLE MANUAL CHECK
     // =========================================================================
     function populateScannerTripSelect() {
       const sel = document.getElementById('scannerTripSelect');
