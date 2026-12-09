@@ -1,0 +1,296 @@
+:root {
+  --primary-orange: #ea580c;
+  --primary-orange-dark: #c2410c;
+  --dark-slate: #0f172a;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+body {
+  font-family: 'Noto Sans Myanmar', sans-serif;
+  background-color: #f1f5f9;
+  color: #1e293b;
+  padding-bottom: 88px;
+  margin: 0;
+}
+#pinLockOverlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.pin-card {
+  background: #ffffff;
+  border-radius: 22px;
+  max-width: 390px;
+  width: 100%;
+  padding: 32px 24px;
+  border-top: 6px solid var(--primary-orange);
+  box-shadow: 0 24px 50px rgba(0,0,0,0.45);
+  text-align: center;
+}
+.pin-input-box {
+  width: 100%;
+  font-size: 1.75rem;
+  letter-spacing: 10px;
+  text-align: center;
+  font-weight: 800;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px;
+}
+.pin-input-box:focus {
+  border-color: var(--primary-orange);
+  outline: none;
+  box-shadow: 0 0 0 0.2rem rgba(234, 88, 12, 0.2);
+}
+.admin-header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-bottom: 3px solid var(--primary-orange);
+  color: #fff;
+}
+.brand-logo-img {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+  background: transparent;
+}
+.nav-pills .nav-link {
+  color: #475569;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 10px 16px;
+  transition: all 0.2s ease;
+}
+.nav-pills .nav-link.active {
+  background-color: var(--primary-orange);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+}
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #0f172a;
+  border-top: 2px solid var(--primary-orange);
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  z-index: 1040;
+  box-shadow: 0 -4px 15px rgba(0,0,0,0.2);
+}
+.mobile-nav-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  position: relative;
+  flex: 1;
+  transition: all 0.15s ease;
+}
+.mobile-nav-btn i { font-size: 1.15rem; }
+.mobile-nav-btn.active {
+  color: #ffffff;
+  background: rgba(234, 88, 12, 0.22);
+}
+.mobile-nav-btn.active i { color: #fb923c; }
+.mobile-badge {
+  position: absolute;
+  top: 1px;
+  right: 18%;
+  font-size: 0.6rem;
+  padding: 2px 5px;
+}
+.btn-orange {
+  background-color: var(--primary-orange);
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+.btn-orange:hover {
+  background-color: var(--primary-orange-dark);
+  color: #fff;
+}
+.stat-card {
+  border: none;
+  border-radius: 14px;
+  border-left: 4px solid var(--primary-orange);
+}
+.completed-dimmed {
+  opacity: 0.62;
+  background-color: #f8fafc;
+}
+.ticket-card-render {
+  width: 500px;
+  max-width: 100%;
+  background: #ffffff;
+  border: 3px solid #0f172a;
+  border-radius: 14px;
+  overflow: hidden;
+  margin: 0 auto;
+  color: #0f172a;
+}
+.ticket-header {
+  background: #0f172a;
+  color: #fff;
+  border-bottom: 4px solid var(--primary-orange);
+  padding: 14px 18px;
+}
+.ticket-no-banner {
+  background: #fff7ed;
+  border: 2px dashed var(--primary-orange);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.ticket-no-big {
+  font-family: monospace, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #c2410c;
+}
+.bus-preview-chassis {
+  max-width: 340px;
+  margin: 0 auto;
+  background: #fff;
+  border: 3px solid #334155;
+  border-radius: 24px 24px 12px 12px;
+  padding: 12px;
+}
+.preview-windshield {
+  height: 8px;
+  background: #94a3b8;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.preview-seat {
+  height: 36px;
+  border-radius: 8px 8px 4px 4px;
+  border: 2px solid #22c55e;
+  background: #f0fdf4;
+  color: #15803d;
+  font-weight: 700;
+  font-size: 0.72rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.preview-seat-aisle {
+  height: 26px;
+  border-radius: 6px;
+  border: 1.5px dashed #ea580c;
+  background: #fff7ed;
+  color: #c2410c;
+  font-weight: 700;
+  font-size: 0.62rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+}
+.preview-door {
+  height: 36px;
+  border: 2px dashed #0284c7;
+  background: #f0f9ff;
+  color: #0369a1;
+  border-radius: 6px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.manifest-bus-wrapper {
+  border: 2px solid #1e293b;
+  border-radius: 16px;
+  padding: 12px;
+  background: #ffffff;
+}
+.manifest-seat-card {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px;
+  min-height: 86px;
+  background: #f8fafc;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.manifest-seat-card.occupied {
+  background: #fff7ed;
+  border-color: #ea580c;
+}
+.manifest-seat-card.paid-seat {
+  background: #f0fdf4;
+  border-color: #16a34a;
+}
+.manifest-seat-card.aisle-card {
+  border-style: dashed;
+  min-height: 78px;
+  font-size: 0.66rem;
+}
+.manifest-door-card {
+  border: 1.5px dashed #0284c7;
+  background: #f0f9ff;
+  color: #0369a1;
+  border-radius: 8px;
+  min-height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-align: center;
+}
+.toast-container-fixed {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  left: 14px;
+  max-width: 380px;
+  margin-left: auto;
+  z-index: 9999;
+}
+.slip-modal-img {
+  max-height: 240px;
+  max-width: 100%;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  cursor: zoom-in;
+}
+.admin-qr-thumb {
+  height: 64px;
+  width: 64px;
+  object-fit: contain;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+}
+@media print {
+  body * { visibility: hidden; }
+  #manifestPrintArea, #manifestPrintArea * { visibility: visible; }
+  #manifestPrintArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+  }
+  .no-print { display: none !important; }
+}
