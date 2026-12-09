@@ -12,14 +12,14 @@
   <meta name="apple-mobile-web-app-title" content="UTT Admin">
   <link rel="apple-touch-icon" href="icon.jpg">
 
-  <link rel="preconnect" href="[https://cdn.jsdelivr.net](https://cdn.jsdelivr.net)" crossorigin>
-  <link rel="preconnect" href="[https://cdnjs.cloudflare.com](https://cdnjs.cloudflare.com)" crossorigin>
-  <link rel="preconnect" href="[https://unpkg.com](https://unpkg.com)" crossorigin>
-  <link rel="preconnect" href="[https://www.gstatic.com](https://www.gstatic.com)" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
-  <link href="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css](https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css)" rel="stylesheet">
-  <link href="[https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css)" rel="stylesheet">
-  <link href="[https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap)" rel="stylesheet">
+  <!-- Bootstrap 5 & FontAwesome with CDN Fallback -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css';">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css';">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -27,11 +27,18 @@
       --primary-orange-dark: #c2410c;
       --dark-slate: #0f172a;
     }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    .d-none {
+      display: none !important;
+    }
     body {
       font-family: 'Noto Sans Myanmar', sans-serif;
       background-color: #f1f5f9;
       color: #1e293b;
       padding-bottom: 88px;
+      margin: 0;
     }
     #pinLockOverlay {
       position: fixed;
@@ -51,8 +58,10 @@
       padding: 32px 24px;
       border-top: 6px solid var(--primary-orange);
       box-shadow: 0 24px 50px rgba(0,0,0,0.45);
+      text-align: center;
     }
     .pin-input-box {
+      width: 100%;
       font-size: 1.75rem;
       letter-spacing: 10px;
       text-align: center;
@@ -63,6 +72,7 @@
     }
     .pin-input-box:focus {
       border-color: var(--primary-orange);
+      outline: none;
       box-shadow: 0 0 0 0.2rem rgba(234, 88, 12, 0.2);
     }
     .admin-header {
@@ -135,6 +145,7 @@
       color: #fff;
       font-weight: 600;
       border: none;
+      cursor: pointer;
     }
     .btn-orange:hover {
       background-color: var(--primary-orange-dark);
@@ -319,7 +330,7 @@
     <div class="pin-card text-center">
       <img src="logo.png" alt="Universal Travels & Tours" style="height:62px;background:transparent;" class="mb-2" onerror="this.style.display='none'">
       <h5 class="fw-bold text-dark mb-1">Universal Travels & Tours</h5>
-      <p class="small text-muted mb-4">Admin Console ဝင်ရောက်ရန် PIN နံပါတ် ရိုက်ထည့်ပါ</p>
+      <p class="small text-muted mb-3">Admin Console ဝင်ရောက်ရန် PIN နံပါတ် ရိုက်ထည့်ပါ</p>
 
       <form id="adminPinLoginForm" onsubmit="verifyAdminPin(event)">
         <div class="mb-3">
@@ -332,7 +343,8 @@
           <i class="fa-solid fa-unlock-keyhole me-2"></i> ဝင်ရောက်မည်
         </button>
       </form>
-      <div class="text-muted mt-3" style="font-size:0.72rem;">Default PIN: <strong>1234</strong></div>
+      <div id="pinDbStatusText" class="text-muted mt-2" style="font-size:0.74rem;">Database နှင့် ချိတ်ဆက်နေသည်...</div>
+      <div class="text-muted mt-1" style="font-size:0.72rem;">Default PIN: <strong>1234</strong></div>
     </div>
   </div>
 
@@ -436,7 +448,7 @@
               <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.72rem;" onclick="reconcileOrphanedSeats(true)">
                 <i class="fa-solid fa-rotate me-1"></i>ခုံနေရာ Sync စစ်ရန်
               </button>
-              <button type="button" class="btn btn-sm btn-outline-warning text-dark py-0 px-2" style="font-size:0.72rem;" onclick="checkAndReleaseExpiredPendingBookings(true)" title="ပြေစာမတင်ဘဲ အချိန်ကျော်နေသော Pending ဘိုကင်များကို ပယ်ဖျက်ပြီး ခုံပြန်ဖွင့်ရန်">
+              <button type="button" class="btn btn-sm btn-outline-warning text-dark py-0 px-2" style="font-size:0.72rem;" onclick="checkAndReleaseExpiredPendingBookings(true)">
                 <i class="fa-solid fa-clock-rotate-left me-1"></i>Expired Pending ရှင်းရန် (<span id="autoReleaseMinsLabel">30</span>m)
               </button>
             </div>
@@ -1119,10 +1131,10 @@
     </div>
   </div>
 
-  <!-- Core Scripts -->
-  <script src="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js](https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js)"></script>
-  <script src="[https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js](https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js)"></script>
-  <script src="[https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js](https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js)"></script>
+  <!-- Core Scripts with Fallback -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js';"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <script>
     const firebaseConfig = {
@@ -1136,7 +1148,7 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-    try { db.settings({ experimentalAutoDetectLongPolling: true }); } catch (e) {}
+    try { db.settings({ experimentalForceLongPolling: true }); } catch (e) {}
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1147,7 +1159,7 @@
         .replace(/'/g, '&#39;');
     }
 
-    // Multi-CDN Lazy Script Loader (Fixes [object Event] CDN failure)
+    // Multi-CDN Lazy Script Loader
     function loadScriptWithFallback(urls, globalCheckFn, friendlyName) {
       if (globalCheckFn()) return Promise.resolve();
       return new Promise((resolve, reject) => {
@@ -1171,9 +1183,9 @@
     function ensureQRiousLoaded() {
       return loadScriptWithFallback(
         [
-          '[https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js](https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js)',
-          '[https://unpkg.com/qrious@4.0.2/dist/qrious.min.js](https://unpkg.com/qrious@4.0.2/dist/qrious.min.js)',
-          '[https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js](https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js)'
+          'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js',
+          'https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js',
+          'https://unpkg.com/qrious@4.0.2/dist/qrious.min.js'
         ],
         () => typeof window.QRious !== 'undefined',
         'QR Code Library'
@@ -1183,9 +1195,9 @@
     function ensurePdfLibLoaded() {
       return loadScriptWithFallback(
         [
-          '[https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js](https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js)',
-          '[https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js](https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js)',
-          '[https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js](https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js)'
+          'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
+          'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js',
+          'https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'
         ],
         () => typeof window.html2pdf !== 'undefined',
         'PDF Library'
@@ -1195,8 +1207,8 @@
     function ensureQrScannerLibLoaded() {
       return loadScriptWithFallback(
         [
-          '[https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js](https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js)',
-          '[https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js](https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js)'
+          'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js',
+          'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js'
         ],
         () => typeof window.Html5Qrcode !== 'undefined',
         'QR Scanner Library'
@@ -1221,7 +1233,7 @@
       });
     }
 
-    // Safe Logo Preload via Fetch Blob (Prevents Tainted Canvas Error on JPG & PDF)
+    // Safe Logo Preload via Fetch Blob
     let preloadedAdminLogo = null;
     (async function preloadLogoSafely() {
       try {
@@ -1254,7 +1266,7 @@
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
-      } else {
+      } else if (window.bootstrap) {
         new bootstrap.Modal(document.getElementById('pwaInstallGuideModal')).show();
       }
     }
@@ -1301,6 +1313,9 @@
 
     // State
     let storedAdminPin = "1234";
+    let pinLoadedPromise = null;
+    let isPinLoadedFromDb = false;
+
     let busTypes = [];
     let trips = [];
     let tripsMap = {};
@@ -1327,7 +1342,7 @@
     let adminQrImage = "";
     let activeAdminTicketPrintData = null;
 
-    const ADMIN_CACHE_KEY = 'utt_admin_v7_cache';
+    const ADMIN_CACHE_KEY = 'utt_admin_v8_cache';
     const formatMMK = (n) => Number(n || 0).toLocaleString('en-US') + ' MMK';
 
     function saveAdminLocalCache() {
@@ -1408,37 +1423,72 @@
       } catch (e) {}
     }
 
-    async function initAdminSecurity() {
-      try {
-        const doc = await db.collection('app_settings').doc('security').get();
-        setDbConnectionStatus('connected');
-        if (doc.exists && doc.data().adminPin) {
-          storedAdminPin = normalizeDigits(String(doc.data().adminPin).trim());
-        }
-      } catch (err) {
-        setDbConnectionStatus('error', err.message);
-      }
+    function initAdminSecurity() {
+      const pinStatus = document.getElementById('pinDbStatusText');
+      if (pinStatus) pinStatus.textContent = 'Database နှင့် ချိတ်ဆက်နေသည်...';
+
+      pinLoadedPromise = db.collection('app_settings').doc('security').get()
+        .then(doc => {
+          isPinLoadedFromDb = true;
+          setDbConnectionStatus('connected');
+          if (doc.exists && doc.data().adminPin) {
+            storedAdminPin = normalizeDigits(String(doc.data().adminPin).trim());
+          }
+          if (pinStatus) {
+            pinStatus.className = 'text-success mt-2 fw-semibold';
+            pinStatus.style.fontSize = '0.74rem';
+            pinStatus.textContent = 'Database ချိတ်ဆက်ပြီးပါပြီ';
+          }
+        })
+        .catch(err => {
+          setDbConnectionStatus('error', err.message);
+          if (pinStatus) {
+            pinStatus.className = 'text-danger mt-2 fw-semibold';
+            pinStatus.style.fontSize = '0.74rem';
+            pinStatus.textContent = 'DB Error: ' + (err.message || 'ချိတ်ဆက်မရပါ');
+          }
+        });
 
       if (sessionStorage.getItem('utt_admin_unlocked') === 'true') {
         document.getElementById('pinLockOverlay').style.display = 'none';
         bootstrapAdminData();
       }
+      return pinLoadedPromise;
     }
 
-    function verifyAdminPin(e) {
+    async function verifyAdminPin(e) {
       e.preventDefault();
+      const btn = document.getElementById('btnPinSubmit');
+      const errEl = document.getElementById('pinErrorMsg');
+      errEl.classList.add('d-none');
+
+      btn.disabled = true;
+      btn.innerHTML = `စစ်ဆေးနေသည်...`;
+
+      try {
+        if (pinLoadedPromise && !isPinLoadedFromDb) {
+          await Promise.race([
+            pinLoadedPromise,
+            new Promise(resolve => setTimeout(resolve, 8000))
+          ]);
+        }
+      } catch (err) {}
+
       const rawVal = document.getElementById('adminPinInput').value.trim();
       const entered = normalizeDigits(rawVal);
       const expected = normalizeDigits(storedAdminPin);
 
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fa-solid fa-unlock-keyhole me-2"></i> ဝင်ရောက်မည်`;
+
       if (entered === expected) {
         sessionStorage.setItem('utt_admin_unlocked', 'true');
         document.getElementById('pinLockOverlay').style.display = 'none';
-        document.getElementById('pinErrorMsg').classList.add('d-none');
+        errEl.classList.add('d-none');
         document.getElementById('adminPinInput').value = '';
         bootstrapAdminData();
       } else {
-        document.getElementById('pinErrorMsg').classList.remove('d-none');
+        errEl.classList.remove('d-none');
       }
     }
 
@@ -1463,7 +1513,8 @@
       }
       await db.collection('app_settings').doc('security').set({ adminPin: newP }, { merge: true });
       storedAdminPin = newP;
-      bootstrap.Modal.getInstance(document.getElementById('changePinModal')).hide();
+      const mdl = bootstrap.Modal.getInstance(document.getElementById('changePinModal'));
+      if (mdl) mdl.hide();
       document.getElementById('oldPinInput').value = '';
       document.getElementById('newPinInput').value = '';
       alert('Admin PIN အသစ် ပြောင်းလဲသိမ်းဆည်းပြီးပါပြီ။');
@@ -1490,7 +1541,6 @@
       isAdminBootstrapped = true;
       bookingsSnapshotInitialized = false;
 
-      // Instant render from localStorage cache
       hydrateAdminFromCache();
 
       try {
@@ -1537,7 +1587,6 @@
         saveAdminLocalCache();
       }, err => setDbConnectionStatus('error', err.message));
 
-      // Listen only to latest 60 bookings; older bookings loaded on demand via pagination
       unsubRecentBookings = db.collection('bookings').orderBy('createdAt', 'desc').limit(60).onSnapshot(snap => {
         setDbConnectionStatus('connected');
         const liveBookings = [];
@@ -1569,7 +1618,6 @@
         saveAdminLocalCache();
       }, err => setDbConnectionStatus('error', err.message));
 
-      // Periodic Auto-Release check for expired pending bookings (every 60s)
       if (autoReleaseTimer) clearInterval(autoReleaseTimer);
       setTimeout(() => checkAndReleaseExpiredPendingBookings(false), 6000);
       autoReleaseTimer = setInterval(() => checkAndReleaseExpiredPendingBookings(false), 60000);
@@ -1617,7 +1665,6 @@
       }
     }
 
-    // Auto-Release Pending Bookings (only those WITHOUT paymentSlip and past timeout)
     async function checkAndReleaseExpiredPendingBookings(isManual = false) {
       if (isReleasingExpired) return;
       if (autoReleaseMinutes <= 0) {
@@ -1629,7 +1676,7 @@
       const cutoffMs = autoReleaseMinutes * 60 * 1000;
       const expiredList = bookings.filter(b => {
         if (b.paymentStatus !== 'pending') return false;
-        if (b.paymentSlip) return false; // Never auto-cancel if customer already uploaded slip
+        if (b.paymentSlip) return false;
         const createdMs = Date.parse(b.createdAt || '');
         if (isNaN(createdMs)) return false;
         return (now - createdMs) > cutoffMs;
@@ -2150,7 +2197,7 @@
           <div class="row g-2 align-items-center">
             <div class="col-7">
               <div class="mb-1"><small class="text-muted d-block">ခရီးသည်အမည်:</small><strong class="fs-6">${escapeHtml(p.name)}</strong></div>
-              <div class="mb-1"><small class="text-muted d-block">မှတ်ပုံတင် (NRC):</small><strong>${escapeHtml(p.nrc)}</strong></div>
+              <div class="mb-1"><small class="text-muted d-block">မှတ်ပုံတင် (NRC):</small><strong>${escapeHtml(p.nrc || b.contactNrc || '-')}</strong></div>
               <div class="mb-1"><small class="text-muted d-block">ဆက်သွယ်ရန်ဖုန်း:</small><strong>${escapeHtml(b.contactPhone)}</strong></div>
             </div>
             <div class="col-5 text-center">
@@ -2173,7 +2220,6 @@
       } catch (e) {}
     }
 
-    // Fixed Admin JPG Export: uses Blob URL + safe logo + guaranteed QR image decode
     async function downloadAdminTicketJPG() {
       if (!activeAdminTicketPrintData) return;
       const btn = document.getElementById('btnAdminDownloadJpg');
@@ -2313,7 +2359,7 @@
       ctx.fillText('မှတ်ပုံတင် (NRC):', 36, 690);
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 24px "Noto Sans Myanmar", sans-serif';
-      ctx.fillText(passenger.nrc || '-', 36, 724);
+      ctx.fillText(passenger.nrc || booking.contactNrc || '-', 36, 724);
 
       ctx.fillStyle = '#64748b';
       ctx.font = '18px "Noto Sans Myanmar", sans-serif';
@@ -2452,9 +2498,7 @@
       const doorSide = steering === 'LHD' ? 'RIGHT' : 'LEFT';
 
       const colWidths = [];
-      for (let c = 1; c <= totalCols; c++) {
-        colWidths.push(c === aisleCol ? '0.9fr' : '1fr');
-      }
+      for (let c = 1; c <= totalCols; c++) colWidths.push(c === aisleCol ? '0.9fr' : '1fr');
       const gridTemplate = colWidths.join(' ');
 
       const hasFrontDoor = (doorSystem === 'FRONT_ONLY' || doorSystem === 'FRONT_MID' || doorSystem === 'FRONT_REAR');
@@ -2470,7 +2514,6 @@
         </div>
       `;
 
-      // Full NRC clearly displayed inside every seat box
       const buildSeatCell = (seatNo, isAisle = false) => {
         const p = seatPassengerMap[seatNo];
         if (!p) {
@@ -2498,10 +2541,7 @@
         `;
       };
 
-      let seatCounter = 1;
-      let aisleCounter = 1;
-      let rowIndex = 0;
-
+      let seatCounter = 1, aisleCounter = 1, rowIndex = 0;
       while (seatCounter <= totalSeats && rowIndex < 30) {
         const currentRowNum = rowIndex + 1;
         const rowLetter = String.fromCharCode(65 + (rowIndex % 26)) + (rowIndex >= 26 ? Math.floor(rowIndex / 26) : '');
@@ -2521,8 +2561,7 @@
             if (isLastFullRow && seatCounter <= totalSeats) {
               const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
               html += buildSeatCell(sLabel, false);
-              seatCounter++;
-              colSeatIdx++;
+              seatCounter++; colSeatIdx++;
             } else if (hasAisleSeats && !isMidDoorRow && aisleCounter <= aisleSeatCount) {
               html += buildSeatCell(`M${aisleCounter}`, true);
               aisleCounter++;
@@ -2544,12 +2583,9 @@
           }
 
           if (seatCounter <= totalSeats) {
-            const sLabel = numberingStyle === 'NUMERIC'
-              ? String(seatCounter)
-              : `${rowLetter}${colSeatIdx}`;
+            const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
             html += buildSeatCell(sLabel, false);
-            seatCounter++;
-            colSeatIdx++;
+            seatCounter++; colSeatIdx++;
           } else {
             html += `<div></div>`;
           }
