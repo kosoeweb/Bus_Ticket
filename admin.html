@@ -67,8 +67,11 @@
       </div>
 
       <div class="d-flex align-items-center gap-1">
+        <button class="btn btn-sm btn-success fw-bold px-2 py-1" onclick="openWalkInBookingModal()" title="ကောင်တာမှ ခုံတိုက်ရိုက် Book လုပ်ရန်">
+          <i class="fa-solid fa-user-plus"></i> <span class="d-none d-sm-inline">Walk-in</span>
+        </button>
         <button id="btnInstallPwa" class="btn btn-sm btn-warning fw-bold px-2 py-1" onclick="triggerPwaInstall()" title="ဖုန်းတွင် App အဖြစ် Install လုပ်ရန်">
-          <i class="fa-solid fa-mobile-screen-button"></i> <span class="d-none d-sm-inline">Install App</span>
+          <i class="fa-solid fa-mobile-screen-button"></i> <span class="d-none d-md-inline">Install App</span>
         </button>
         <button class="btn btn-sm btn-outline-light px-2 py-1" data-bs-toggle="modal" data-bs-target="#changePinModal" title="PIN ပြောင်းရန်">
           <i class="fa-solid fa-key"></i>
@@ -95,7 +98,7 @@
         </button>
       </li>
       <li class="nav-item">
-        <button class="nav-link" id="desk-tab-manifest" data-bs-toggle="pill" data-bs-target="#tabManifest" onclick="syncMobileNav('desk-tab-manifest'); ensurePdfLibLoaded().catch(()=>{});">
+        <button class="nav-link" id="desk-tab-manifest" data-bs-toggle="pill" data-bs-target="#tabManifest" onclick="syncMobileNav('desk-tab-manifest'); ensureJsPdfLoaded().catch(()=>{});">
           <i class="fa-solid fa-clipboard-list me-1"></i> Manifest (Seating Plan & PDF)
         </button>
       </li>
@@ -145,11 +148,14 @@
           <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="d-flex align-items-center flex-wrap gap-2">
               <h6 class="fw-bold mb-0 small"><i class="fa-solid fa-bolt text-warning me-1"></i>လက်ရှိ ဘိုကင်စာရင်းများ</h6>
+              <button type="button" class="btn btn-sm btn-orange py-0 px-2" style="font-size:0.74rem;" onclick="openWalkInBookingModal()">
+                <i class="fa-solid fa-plus me-1"></i>Walk-in ဘိုကင်ထည့်ရန်
+              </button>
               <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.72rem;" onclick="reconcileOrphanedSeats(true)">
                 <i class="fa-solid fa-rotate me-1"></i>ခုံနေရာ Sync စစ်ရန်
               </button>
               <button type="button" class="btn btn-sm btn-outline-warning text-dark py-0 px-2" style="font-size:0.72rem;" onclick="checkAndReleaseExpiredPendingBookings(true)">
-                <i class="fa-solid fa-clock-rotate-left me-1"></i>Expired Pending ရှင်းရန် (<span id="autoReleaseMinsLabel">30</span>m)
+                <i class="fa-solid fa-clock-rotate-left me-1"></i>Expired Pending (<span id="autoReleaseMinsLabel">30</span>m)
               </button>
             </div>
             <div class="d-flex flex-wrap gap-1 w-100 w-lg-auto">
@@ -248,7 +254,7 @@
 
           <div class="mb-4">
             <div class="fw-bold small text-dark mb-2">
-              <i class="fa-solid fa-chair text-warning me-1"></i>ထိုင်ခုံအခင်းအကျင်းအလိုက် ခရီးသည်စာရင်း (အမည် + မှတ်ပုံတင် NRC)
+              <i class="fa-solid fa-chair text-warning me-1"></i>ထိုင်ခုံအခင်းအကျင်းအလိုက် ခရီးသည်စာရင်း (အမည် + NRC + ဖုန်း)
             </div>
             <div id="manifestVisualSeatPlan" class="manifest-bus-wrapper"></div>
           </div>
@@ -610,7 +616,7 @@
       <i class="fa-solid fa-gauge-high"></i>
       <span>ဘိုကင်များ</span>
     </button>
-    <button class="mobile-nav-btn" id="mob-nav-manifest" onclick="switchMobileTab('desk-tab-manifest', 'mob-nav-manifest'); ensurePdfLibLoaded().catch(()=>{});">
+    <button class="mobile-nav-btn" id="mob-nav-manifest" onclick="switchMobileTab('desk-tab-manifest', 'mob-nav-manifest'); ensureJsPdfLoaded().catch(()=>{});">
       <i class="fa-solid fa-clipboard-list"></i>
       <span>Manifest</span>
     </button>
@@ -624,7 +630,7 @@
     </button>
   </nav>
 
-  <!-- MODAL 1: EDIT BOOKING (WITH PAYMENT SLIP ATTACH/EDIT/REMOVE) -->
+  <!-- MODAL 1: EDIT BOOKING -->
   <div class="modal fade" id="bookingManageModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 rounded-4">
@@ -835,6 +841,104 @@
               <li><strong>Chrome Browser</strong> ညာဘက်အပေါ်ထောင့်ရှိ <strong>အစက် (၃) စက် (⋮)</strong> ကို နှိပ်ပါ။</li>
               <li><strong>"Install app"</strong> သို့မဟုတ် <strong>"Add to Home screen"</strong> ကို နှိပ်ပါ။</li>
             </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: WALK-IN BOOKING (COUNTER DIRECT SEAT RESERVATION) -->
+  <div class="modal fade" id="walkInBookingModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4">
+        <div class="modal-header bg-dark text-white">
+          <h6 class="modal-title fw-bold small">
+            <i class="fa-solid fa-user-plus text-warning me-2"></i>Walk-in ဘိုကင်ထည့်သွင်းရန် (ကောင်တာ တိုက်ရိုက်အရောင်း)
+          </h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3 p-md-4">
+          <div class="row g-3">
+            <!-- Left: Trip Select & Interactive Seat Grid -->
+            <div class="col-lg-5">
+              <label class="form-label small fw-bold mb-1">၁။ ခရီးစဉ် ရွေးချယ်ပါ</label>
+              <select id="wiTripSelect" class="form-select form-select-sm mb-2 fw-semibold" onchange="onWalkInTripChange()"></select>
+
+              <div class="d-flex flex-wrap justify-content-center gap-2 small mb-2 pb-2 border-bottom">
+                <span><span class="d-inline-block rounded border border-2 border-success bg-white" style="width:13px;height:13px;"></span> အလွတ်</span>
+                <span><span class="d-inline-block rounded" style="width:13px;height:13px;background:#ea580c;"></span> ရွေးထား</span>
+                <span><span class="d-inline-block rounded border border-warning" style="width:13px;height:13px;background:#fef3c7;"></span> ဘိုကင်</span>
+                <span><span class="d-inline-block rounded border border-secondary" style="width:13px;height:13px;background:#e2e8f0;"></span> ရောင်းပြီး</span>
+              </div>
+
+              <div id="wiSeatGridContainer" class="walkin-bus-chassis"></div>
+            </div>
+
+            <!-- Right: Customer & Per-Seat Form -->
+            <div class="col-lg-7">
+              <div class="alert alert-warning d-flex justify-content-between align-items-center py-2 px-3 mb-3">
+                <div>
+                  <strong>ရွေးထားသောခုံ:</strong> <span id="wiSelectedSeatsLabel" class="fw-bold text-danger">မရွေးရသေးပါ</span>
+                </div>
+                <div class="fs-5 fw-bold text-dark" id="wiTotalAmountLabel">0 MMK</div>
+              </div>
+
+              <form id="walkInBookingForm" onsubmit="submitWalkInBooking(event)">
+                <div class="row g-2 mb-2">
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">ခရီးသည် အမည် <span class="text-danger">*</span></label>
+                    <input type="text" id="wiCustName" class="form-control form-control-sm" placeholder="ဦး/ဒေါ် အမည်" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">ဖုန်းနံပါတ် <span class="text-danger">*</span></label>
+                    <input type="tel" id="wiCustPhone" class="form-control form-control-sm" placeholder="09xxxxxxxxx" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">မှတ်ပုံတင် (NRC)</label>
+                    <input type="text" id="wiCustNrc" class="form-control form-control-sm" placeholder="12/Yakana(N)123456">
+                  </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">တက်ရောက်မည့်ဂိတ်</label>
+                    <select id="wiBoardingPoint" class="form-select form-select-sm"></select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">Payment Status</label>
+                    <select id="wiPaymentStatus" class="form-select form-select-sm fw-bold">
+                      <option value="paid">Paid (ငွေရှင်းပြီး)</option>
+                      <option value="pending">Pending (ဘိုကင်သာတင်ထားမည်)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">ငွေပေးချေမှု နည်းလမ်း</label>
+                    <select id="wiPaymentMethod" class="form-select form-select-sm">
+                      <option value="Cash (Counter)">Cash (ကောင်တာငွေသား)</option>
+                      <option value="KPay">KPay</option>
+                      <option value="WavePay">WavePay</option>
+                      <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold mb-1">မှတ်ချက် (Remark)</label>
+                  <input type="text" id="wiRemark" class="form-control form-control-sm" placeholder="ကောင်တာ Walk-in မှတ်ချက် (Optional)">
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-secondary mb-1">ခုံအလိုက် ခရီးသည် အချက်အလက်နှင့် ဈေးနှုန်း</label>
+                  <div id="wiPerSeatContainer" class="d-flex flex-column gap-2">
+                    <div class="text-muted small border rounded p-3 text-center bg-light">ဘယ်ဘက်ကားပုံမှ ခုံအလွတ်များကို နှိပ်၍ ရွေးချယ်ပါ။</div>
+                  </div>
+                </div>
+
+                <button type="submit" id="btnSubmitWalkIn" class="btn btn-orange w-100 py-2 fw-bold shadow-sm">
+                  <i class="fa-solid fa-check-circle me-1"></i> Walk-in ဘိုကင် အတည်ပြုမည်
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
