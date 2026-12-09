@@ -1,9 +1,24 @@
 // =========================================================================
-// admin-modules.js — Manifest (Seating Plan NRC & PDF), Setup & QR Scanner
+// admin-modules.js — Manifest (Native Canvas PDF & Seat Phone),
+//                    Walk-in Booking, Bus/Trip Setup & QR Scanner
 // =========================================================================
 
+// Load jsPDF directly for native HarfBuzz-shaped Myanmar PDF generation
+function ensureJsPdfLoaded() {
+  const check = () => Boolean((window.jspdf && window.jspdf.jsPDF) || window.jsPDF);
+  return loadScriptWithFallback(
+    [
+      'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+      'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+      'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
+    ],
+    check,
+    'jsPDF Library'
+  );
+}
+
 // =========================================================================
-// 1. PASSENGER MANIFEST (VISUAL SEATING PLAN + NRC + PDF & CSV EXPORT)
+// 1. PASSENGER MANIFEST (VISUAL SEATING PLAN WITH PHONE + NATIVE PDF & CSV)
 // =========================================================================
 function populateManifestDropdown() {
   const sel = document.getElementById('manifestTripSelect');
@@ -14,6 +29,36 @@ function populateManifestDropdown() {
   ).join('');
   if (cur && tripsMap[cur]) sel.value = cur;
   renderPassengerManifest();
+}
+
+function getManifestDataForTrip(trip) {
+  const tripBookings = bookings.filter(b => b.tripId === trip.id && b.paymentStatus !== 'cancelled');
+  const seatRows = [];
+  const seatPassengerMap = {};
+
+  tripBookings.forEach(b => {
+    (b.passengers || []).forEach(p => {
+      const item = {
+        seatNo: p.seatNo,
+        isAisle: Boolean(p.isAisle),
+        ticketNo: p.ticketNo || '-',
+        bookingId: b.bookingId,
+        name: p.name || b.contactName || '-',
+        nrc: p.nrc || b.contactNrc || '-',
+        gender: p.gender === 'M' ? 'ကျား' : p.gender === 'F' ? 'မ' : 'သံဃာ',
+        phone: b.contactPhone || '-',
+        boardingPoint: b.boardingPoint || '-',
+        paymentStatus: b.paymentStatus,
+        remark: b.remark || ''
+      };
+      seatRows.push(item);
+      seatPassengerMap[p.seatNo] = item;
+    });
+  });
+
+  seatRows.sort((a, b) => String(a.seatNo).localeCompare(String(b.seatNo), undefined, { numeric: true }));
+  const totalSeats = Number(trip.totalSeats || 40) + (trip.hasAisleSeats ? Number(trip.aisleSeatCount || 0) : 0);
+  return { seatRows, seatPassengerMap, totalSeats };
 }
 
 function renderPassengerManifest() {
@@ -37,32 +82,7 @@ function renderPassengerManifest() {
     <div>ရက်စွဲ: <strong>${escapeHtml(trip.travelDate)}</strong> | ထွက်ချိန်: <strong>${escapeHtml(trip.departureTime)}</strong></div>
   `;
 
-  const tripBookings = bookings.filter(b => b.tripId === trip.id && b.paymentStatus !== 'cancelled');
-  const seatRows = [];
-  const seatPassengerMap = {};
-
-  tripBookings.forEach(b => {
-    (b.passengers || []).forEach(p => {
-      const item = {
-        seatNo: p.seatNo,
-        isAisle: Boolean(p.isAisle),
-        ticketNo: p.ticketNo || '-',
-        bookingId: b.bookingId,
-        name: p.name,
-        nrc: p.nrc || b.contactNrc || '-',
-        gender: p.gender === 'M' ? 'ကျား' : p.gender === 'F' ? 'မ' : 'သံဃာ',
-        phone: b.contactPhone,
-        boardingPoint: b.boardingPoint || '-',
-        paymentStatus: b.paymentStatus,
-        remark: b.remark || ''
-      };
-      seatRows.push(item);
-      seatPassengerMap[p.seatNo] = item;
-    });
-  });
-
-  seatRows.sort((a, b) => String(a.seatNo).localeCompare(String(b.seatNo), undefined, { numeric: true }));
-  const totalSeats = Number(trip.totalSeats || 40) + (trip.hasAisleSeats ? Number(trip.aisleSeatCount || 0) : 0);
+  const { seatRows, seatPassengerMap, totalSeats } = getManifestDataForTrip(trip);
 
   summaryEl.innerHTML = `
     <div class="col-4"><div class="p-2 border rounded bg-light text-center">စုစုပေါင်းခုံ: <strong>${totalSeats}</strong></div></div>
@@ -92,10 +112,8 @@ function renderPassengerManifest() {
   `).join('');
 }
 
-function renderManifestVisualPlan(trip, seatPassengerMap) {
-  const visualBox = document.getElementById('manifestVisualSeatPlan');
+function getBusLayoutRowsStructure(trip) {
   const bt = busTypes.find(x => x.id === trip.busTypeId) || {};
-
   const steering = trip.steering ?? bt.steering ?? 'LHD';
   const layoutPattern = trip.layoutPattern ?? bt.layoutPattern ?? '2-2';
   const totalSeats = Number(trip.totalSeats ?? bt.totalSeats ?? 36);
@@ -117,19 +135,84 @@ function renderManifestVisualPlan(trip, seatPassengerMap) {
   const totalCols = leftCols + 1 + rightCols;
   const doorSide = steering === 'LHD' ? 'RIGHT' : 'LEFT';
 
-  const colWidths = [];
-  for (let c = 1; c <= totalCols; c++) colWidths.push(c === aisleCol ? '0.9fr' : '1fr');
-  const gridTemplate = colWidths.join(' ');
-
   const hasFrontDoor = (doorSystem === 'FRONT_ONLY' || doorSystem === 'FRONT_MID' || doorSystem === 'FRONT_REAR');
   const hasMidDoor = (doorSystem === 'MID_ONLY' || doorSystem === 'FRONT_MID');
   const hasRearDoor = (doorSystem === 'FRONT_REAR');
 
+  const rows = [];
+  let seatCounter = 1, aisleCounter = 1, rowIndex = 0;
+
+  while (seatCounter <= totalSeats && rowIndex < 30) {
+    const currentRowNum = rowIndex + 1;
+    const rowLetter = String.fromCharCode(65 + (rowIndex % 26)) + (rowIndex >= 26 ? Math.floor(rowIndex / 26) : '');
+    const remaining = totalSeats - seatCounter + 1;
+    const isLastFullRow = backRowFull && remaining === (seatsPerStandardRow + 1);
+    const isMidDoorRow = (hasMidDoor && currentRowNum === midDoorRow);
+
+    const cells = [];
+    let colSeatIdx = 1;
+
+    for (let c = 1; c <= totalCols; c++) {
+      const isLeftSide = c <= leftCols;
+      const isRightSide = c > aisleCol;
+      const isAisle = c === aisleCol;
+
+      if (isAisle) {
+        if (isLastFullRow && seatCounter <= totalSeats) {
+          const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
+          cells.push({ type: 'seat', seatNo: sLabel, isAisle: false });
+          seatCounter++; colSeatIdx++;
+        } else if (hasAisleSeats && !isMidDoorRow && aisleCounter <= aisleSeatCount) {
+          cells.push({ type: 'seat', seatNo: `M${aisleCounter}`, isAisle: true });
+          aisleCounter++;
+        } else {
+          cells.push({ type: 'aisle', label: rowLetter });
+        }
+        continue;
+      }
+
+      if (isMidDoorRow && ((doorSide === 'LEFT' && isLeftSide) || (doorSide === 'RIGHT' && isRightSide))) {
+        if ((doorSide === 'LEFT' && c === 1) || (doorSide === 'RIGHT' && c === totalCols)) {
+          cells.push({ type: 'door', label: 'အလယ်တံခါး' });
+        } else if (hasToilet) {
+          cells.push({ type: 'wc', label: 'သန့်စင်ခန်း (WC)' });
+        } else {
+          cells.push({ type: 'stairs', label: 'လှေကား' });
+        }
+        continue;
+      }
+
+      if (seatCounter <= totalSeats) {
+        const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
+        cells.push({ type: 'seat', seatNo: sLabel, isAisle: false });
+        seatCounter++; colSeatIdx++;
+      } else {
+        cells.push({ type: 'empty' });
+      }
+    }
+    rows.push(cells);
+    rowIndex++;
+  }
+
+  return {
+    steering, leftCols, rightCols, aisleCol, totalCols, doorSide,
+    hasFrontDoor, hasRearDoor, hasToilet, rows
+  };
+}
+
+function renderManifestVisualPlan(trip, seatPassengerMap) {
+  const visualBox = document.getElementById('manifestVisualSeatPlan');
+  const layout = getBusLayoutRowsStructure(trip);
+
+  const colWidths = [];
+  for (let c = 1; c <= layout.totalCols; c++) colWidths.push(c === layout.aisleCol ? '0.92fr' : '1fr');
+  const gridTemplate = colWidths.join(' ');
+
   let html = `
     <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom small fw-bold">
-      ${steering === 'LHD'
-        ? `<span class="badge bg-dark">ယာဉ်မောင်း (ဘယ်မောင်း)</span>${hasFrontDoor ? `<span class="badge bg-info text-dark">အရှေ့တံခါးပေါက်</span>` : `<span></span>`}`
-        : `${hasFrontDoor ? `<span class="badge bg-info text-dark">အရှေ့တံခါးပေါက်</span>` : `<span></span>`}<span class="badge bg-dark">ယာဉ်မောင်း (ညာမောင်း)</span>`
+      ${layout.steering === 'LHD'
+        ? `<span class="badge bg-dark">ယာဉ်မောင်း (ဘယ်မောင်း)</span>${layout.hasFrontDoor ? `<span class="badge bg-info text-dark">အရှေ့တံခါးပေါက်</span>` : `<span></span>`}`
+        : `${layout.hasFrontDoor ? `<span class="badge bg-info text-dark">အရှေ့တံခါးပေါက်</span>` : `<span></span>`}<span class="badge bg-dark">ယာဉ်မောင်း (ညာမောင်း)</span>`
       }
     </div>
   `;
@@ -156,73 +239,52 @@ function renderManifestVisualPlan(trip, seatPassengerMap) {
           <span class="badge ${gBadgeCls}" style="font-size:0.6rem;">${escapeHtml(p.gender)}</span>
         </div>
         <div class="fw-bold text-dark" style="word-break:break-word;">${escapeHtml(p.name)}</div>
-        <div class="text-primary fw-semibold mt-1" style="font-size:0.64rem;word-break:break-all;">NRC: ${escapeHtml(p.nrc)}</div>
+        <div class="text-primary fw-semibold mt-1" style="font-size:0.63rem;word-break:break-all;">NRC: ${escapeHtml(p.nrc)}</div>
+        <div class="text-dark fw-semibold" style="font-size:0.64rem;"><i class="fa-solid fa-phone text-success me-1" style="font-size:0.58rem;"></i>${escapeHtml(p.phone)}</div>
       </div>
     `;
   };
 
-  let seatCounter = 1, aisleCounter = 1, rowIndex = 0;
-  while (seatCounter <= totalSeats && rowIndex < 30) {
-    const currentRowNum = rowIndex + 1;
-    const rowLetter = String.fromCharCode(65 + (rowIndex % 26)) + (rowIndex >= 26 ? Math.floor(rowIndex / 26) : '');
-    const remaining = totalSeats - seatCounter + 1;
-    const isLastFullRow = backRowFull && remaining === (seatsPerStandardRow + 1);
-    const isMidDoorRow = (hasMidDoor && currentRowNum === midDoorRow);
-
+  layout.rows.forEach(rowCells => {
     html += `<div style="display:grid;grid-template-columns:${gridTemplate};gap:6px;margin-bottom:6px;align-items:stretch;">`;
-
-    let colSeatIdx = 1;
-    for (let c = 1; c <= totalCols; c++) {
-      const isLeftSide = c <= leftCols;
-      const isRightSide = c > aisleCol;
-      const isAisle = c === aisleCol;
-
-      if (isAisle) {
-        if (isLastFullRow && seatCounter <= totalSeats) {
-          const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
-          html += buildSeatCell(sLabel, false);
-          seatCounter++; colSeatIdx++;
-        } else if (hasAisleSeats && !isMidDoorRow && aisleCounter <= aisleSeatCount) {
-          html += buildSeatCell(`M${aisleCounter}`, true);
-          aisleCounter++;
-        } else {
-          html += `<div class="d-flex align-items-center justify-content-center text-muted small fw-bold">${escapeHtml(rowLetter)}</div>`;
-        }
-        continue;
-      }
-
-      if (isMidDoorRow && ((doorSide === 'LEFT' && isLeftSide) || (doorSide === 'RIGHT' && isRightSide))) {
-        if ((doorSide === 'LEFT' && c === 1) || (doorSide === 'RIGHT' && c === totalCols)) {
-          html += `<div class="manifest-door-card">အလယ်တံခါး</div>`;
-        } else if (hasToilet) {
-          html += `<div class="manifest-door-card" style="border-color:#64748b;color:#334155;">သန့်စင်ခန်း (WC)</div>`;
-        } else {
-          html += `<div class="manifest-door-card">လှေကား</div>`;
-        }
-        continue;
-      }
-
-      if (seatCounter <= totalSeats) {
-        const sLabel = numberingStyle === 'NUMERIC' ? String(seatCounter) : `${rowLetter}${colSeatIdx}`;
-        html += buildSeatCell(sLabel, false);
-        seatCounter++; colSeatIdx++;
+    rowCells.forEach(cell => {
+      if (cell.type === 'seat') {
+        html += buildSeatCell(cell.seatNo, cell.isAisle);
+      } else if (cell.type === 'aisle') {
+        html += `<div class="d-flex align-items-center justify-content-center text-muted small fw-bold">${escapeHtml(cell.label)}</div>`;
+      } else if (cell.type === 'door' || cell.type === 'stairs') {
+        html += `<div class="manifest-door-card">${escapeHtml(cell.label)}</div>`;
+      } else if (cell.type === 'wc') {
+        html += `<div class="manifest-door-card" style="border-color:#64748b;color:#334155;">${escapeHtml(cell.label)}</div>`;
       } else {
         html += `<div></div>`;
       }
-    }
+    });
     html += `</div>`;
-    rowIndex++;
-  }
+  });
 
-  if (hasRearDoor) {
+  if (layout.hasRearDoor) {
     const doorHtml = `<span class="badge bg-info text-dark">အနောက်တံခါးပေါက်</span>`;
-    const wcHtml = hasToilet ? `<span class="badge bg-secondary">သန့်စင်ခန်း (WC)</span>` : `<span></span>`;
+    const wcHtml = layout.hasToilet ? `<span class="badge bg-secondary">သန့်စင်ခန်း (WC)</span>` : `<span></span>`;
     html += `<div class="d-flex justify-content-between pt-2 mt-2 border-top">
-      ${doorSide === 'LEFT' ? (doorHtml + wcHtml) : (wcHtml + doorHtml)}
+      ${layout.doorSide === 'LEFT' ? (doorHtml + wcHtml) : (wcHtml + doorHtml)}
     </div>`;
   }
 
   visualBox.innerHTML = html;
+}
+
+// =========================================================================
+// NATIVE CANVAS + jsPDF MANIFEST GENERATOR (100% ACCURATE MYANMAR SCRIPT)
+// =========================================================================
+function fitCanvasText(ctx, text, maxWidth) {
+  const str = String(text ?? '');
+  if (!str || ctx.measureText(str).width <= maxWidth) return str;
+  let trimmed = str;
+  while (trimmed.length > 1 && ctx.measureText(trimmed + '…').width > maxWidth) {
+    trimmed = trimmed.slice(0, -1);
+  }
+  return trimmed + '…';
 }
 
 async function exportManifestPDF() {
@@ -235,18 +297,356 @@ async function exportManifestPDF() {
   btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> PDF ထုတ်နေသည်...`;
 
   try {
-    await ensurePdfLibLoaded();
-    const element = document.getElementById('manifestPrintArea');
-    const opt = {
-      margin: [8, 8, 8, 8],
-      filename: `Manifest-${trip.tripCode}-${trip.travelDate}.pdf`,
-      image: { type: 'jpeg', quality: 0.95 },
-      html2canvas: { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    await ensureJsPdfLoaded();
+    const JsPDFClass = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+    const { seatRows, seatPassengerMap, totalSeats } = getManifestDataForTrip(trip);
+    const layout = getBusLayoutRowsStructure(trip);
+
+    // High-Res A4 Portrait Canvas (1240 x 1754 px)
+    const W = 1240, H = 1754, M = 56, CW = W - M * 2;
+    const pages = [];
+
+    const createNewPage = () => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      pages.push({ canvas: c, ctx });
+      return { canvas: c, ctx };
     };
-    await window.html2pdf().set(opt).from(element).save();
+
+    let { ctx } = createNewPage();
+    let curY = M;
+
+    // 1. Header Banner
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(M, curY, CW, 118);
+    ctx.fillStyle = '#ea580c';
+    ctx.fillRect(M, curY + 114, CW, 6);
+
+    let titleX = M + 26;
+    if (preloadedAdminLogo) {
+      try {
+        const maxW = 84, maxH = 74;
+        const ratio = preloadedAdminLogo.width / preloadedAdminLogo.height;
+        const dW = ratio > 1 ? maxW : maxH * ratio;
+        const dH = ratio > 1 ? maxW / ratio : maxH;
+        ctx.drawImage(preloadedAdminLogo, M + 22 + (maxW - dW) / 2, curY + 20 + (maxH - dH) / 2, dW, dH);
+        titleX = M + 120;
+      } catch (e) {}
+    }
+
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 28px "Noto Sans Myanmar", sans-serif';
+    ctx.fillText('Universal Travels & Tours', titleX, curY + 50);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('OFFICIAL PASSENGER SEATING MANIFEST', titleX, curY + 84);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px "Noto Sans Myanmar", sans-serif';
+    ctx.fillText(`${trip.tripCode} (${trip.origin} → ${trip.destination})`, M + CW - 24, curY + 48);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '18px "Noto Sans Myanmar", sans-serif';
+    ctx.fillText(`ရက်စွဲ: ${trip.travelDate}  |  ထွက်ချိန်: ${trip.departureTime}`, M + CW - 24, curY + 84);
+    ctx.textAlign = 'left';
+
+    curY += 136;
+
+    // 2. Summary Boxes
+    const boxGap = 16;
+    const boxW = (CW - boxGap * 2) / 3;
+    const stats = [
+      { label: 'စုစုပေါင်းခုံ', val: `${totalSeats} ခုံ`, color: '#0f172a' },
+      { label: 'ရောင်းပြီး / ဘိုကင်', val: `${seatRows.length} ခုံ`, color: '#ea580c' },
+      { label: 'ခုံအလွတ်', val: `${Math.max(0, totalSeats - seatRows.length)} ခုံ`, color: '#16a34a' }
+    ];
+    stats.forEach((st, idx) => {
+      const bx = M + idx * (boxW + boxGap);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(bx, curY, boxW, 54);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, curY, boxW, 54);
+      ctx.fillStyle = '#475569';
+      ctx.font = '18px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText(`${st.label}:`, bx + 18, curY + 34);
+      ctx.fillStyle = st.color;
+      ctx.font = 'bold 22px "Noto Sans Myanmar", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(st.val, bx + boxW - 18, curY + 35);
+      ctx.textAlign = 'left';
+    });
+
+    curY += 74;
+
+    // 3. Visual Seating Plan Section
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 20px "Noto Sans Myanmar", sans-serif';
+    ctx.fillText('ထိုင်ခုံအခင်းအကျင်းအလိုက် ခရီးသည်စာရင်း (Seating Plan)', M, curY + 18);
+    curY += 30;
+
+    const cabH = 42;
+    const rowH = 104;
+    const rowGap = 8;
+    const rearH = layout.hasRearDoor ? 40 : 0;
+    const planBoxH = cabH + 14 + layout.rows.length * (rowH + rowGap) + rearH + 16;
+
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(M, curY, CW, planBoxH);
+
+    // Driver & Front Door Bar
+    const innerX = M + 14;
+    const innerW = CW - 28;
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(innerX, curY + 10, innerW, cabH);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 17px "Noto Sans Myanmar", sans-serif';
+    if (layout.steering === 'LHD') {
+      ctx.fillText('ယာဉ်မောင်း (ဘယ်မောင်း)', innerX + 16, curY + 37);
+      if (layout.hasFrontDoor) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0369a1';
+        ctx.fillText('အရှေ့တံခါးပေါက်', innerX + innerW - 16, curY + 37);
+        ctx.textAlign = 'left';
+      }
+    } else {
+      if (layout.hasFrontDoor) {
+        ctx.fillStyle = '#0369a1';
+        ctx.fillText('အရှေ့တံခါးပေါက်', innerX + 16, curY + 37);
+      }
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('ယာဉ်မောင်း (ညာမောင်း)', innerX + innerW - 16, curY + 37);
+      ctx.textAlign = 'left';
+    }
+
+    let gridY = curY + cabH + 22;
+    const colWeights = [];
+    for (let c = 1; c <= layout.totalCols; c++) colWeights.push(c === layout.aisleCol ? 0.92 : 1);
+    const weightSum = colWeights.reduce((a, b) => a + b, 0);
+    const cellGap = 8;
+    const availRowW = innerW - cellGap * (layout.totalCols - 1);
+
+    layout.rows.forEach(rowCells => {
+      let cellX = innerX;
+      rowCells.forEach((cell, cIdx) => {
+        const cellW = (availRowW * colWeights[cIdx]) / weightSum;
+
+        if (cell.type === 'seat') {
+          const p = seatPassengerMap[cell.seatNo];
+          ctx.fillStyle = !p ? '#f8fafc' : (p.paymentStatus === 'paid' ? '#f0fdf4' : '#fff7ed');
+          ctx.fillRect(cellX, gridY, cellW, rowH);
+          ctx.strokeStyle = !p ? '#cbd5e1' : (p.paymentStatus === 'paid' ? '#16a34a' : '#ea580c');
+          ctx.lineWidth = 2;
+          ctx.strokeRect(cellX, gridY, cellW, rowH);
+
+          // Seat Number
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 17px sans-serif';
+          ctx.fillText(cell.seatNo, cellX + 8, gridY + 21);
+
+          if (!p) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '15px "Noto Sans Myanmar", sans-serif';
+            ctx.fillText('အလွတ်', cellX + 8, gridY + 52);
+          } else {
+            // Gender Tag
+            ctx.textAlign = 'right';
+            ctx.fillStyle = p.gender === 'ကျား' ? '#1d4ed8' : p.gender === 'မ' ? '#dc2626' : '#b45309';
+            ctx.font = 'bold 14px "Noto Sans Myanmar", sans-serif';
+            ctx.fillText(p.gender, cellX + cellW - 8, gridY + 20);
+            ctx.textAlign = 'left';
+
+            // Divider
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cellX + 6, gridY + 27);
+            ctx.lineTo(cellX + cellW - 6, gridY + 27);
+            ctx.stroke();
+
+            // Name, NRC, Phone
+            const padW = cellW - 14;
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 15px "Noto Sans Myanmar", sans-serif';
+            ctx.fillText(fitCanvasText(ctx, p.name, padW), cellX + 7, gridY + 47);
+
+            ctx.fillStyle = '#1d4ed8';
+            ctx.font = '13px "Noto Sans Myanmar", sans-serif';
+            ctx.fillText(fitCanvasText(ctx, `NRC: ${p.nrc}`, padW), cellX + 7, gridY + 69);
+
+            ctx.fillStyle = '#047857';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText(fitCanvasText(ctx, p.phone, padW), cellX + 7, gridY + 91);
+          }
+        } else if (cell.type === 'aisle') {
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(cell.label, cellX + cellW / 2, gridY + rowH / 2 + 6);
+          ctx.textAlign = 'left';
+        } else if (cell.type === 'door' || cell.type === 'stairs' || cell.type === 'wc') {
+          ctx.fillStyle = '#f0f9ff';
+          ctx.fillRect(cellX, gridY, cellW, rowH);
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(cellX, gridY, cellW, rowH);
+          ctx.fillStyle = '#0369a1';
+          ctx.font = 'bold 14px "Noto Sans Myanmar", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(fitCanvasText(ctx, cell.label, cellW - 8), cellX + cellW / 2, gridY + rowH / 2 + 5);
+          ctx.textAlign = 'left';
+        }
+
+        cellX += cellW + cellGap;
+      });
+      gridY += rowH + rowGap;
+    });
+
+    if (layout.hasRearDoor) {
+      ctx.fillStyle = '#0369a1';
+      ctx.font = 'bold 15px "Noto Sans Myanmar", sans-serif';
+      const doorTxt = 'အနောက်တံခါးပေါက်';
+      const wcTxt = layout.hasToilet ? 'သန့်စင်ခန်း (WC)' : '';
+      if (layout.doorSide === 'LEFT') {
+        ctx.fillText(doorTxt, innerX + 10, gridY + 24);
+        ctx.textAlign = 'right';
+        ctx.fillText(wcTxt, innerX + innerW - 10, gridY + 24);
+        ctx.textAlign = 'left';
+      } else {
+        ctx.fillText(wcTxt, innerX + 10, gridY + 24);
+        ctx.textAlign = 'right';
+        ctx.fillText(doorTxt, innerX + innerW - 10, gridY + 24);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    curY += planBoxH + 28;
+
+    // 4. Detailed Passenger Table (Auto-paginated across A4 pages if needed)
+    const cols = [
+      { label: 'ခုံ', w: 64 },
+      { label: 'Ticket No.', w: 125 },
+      { label: 'ခရီးသည်အမည်', w: 185 },
+      { label: 'မှတ်ပုံတင် (NRC)', w: 185 },
+      { label: 'ကျား/မ', w: 72 },
+      { label: 'ဖုန်းနံပါတ်', w: 135 },
+      { label: 'ဂိတ်ခွဲ', w: 145 },
+      { label: 'ငွေ', w: 74 },
+      { label: 'Remark', w: 135 }
+    ];
+    const tblHeaderH = 42;
+    const tblRowH = 40;
+
+    const drawTableHeader = (targetCtx, yPos) => {
+      targetCtx.fillStyle = '#0f172a';
+      targetCtx.font = 'bold 19px "Noto Sans Myanmar", sans-serif';
+      targetCtx.fillText('ခုံနံပါတ်အစဉ်လိုက် အသေးစိတ်စာရင်း', M, yPos + 16);
+      const headerTop = yPos + 28;
+      targetCtx.fillStyle = '#1e293b';
+      targetCtx.fillRect(M, headerTop, CW, tblHeaderH);
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.font = 'bold 15px "Noto Sans Myanmar", sans-serif';
+      let x = M;
+      cols.forEach(col => {
+        targetCtx.fillText(col.label, x + 8, headerTop + 26);
+        x += col.w;
+      });
+      return headerTop + tblHeaderH;
+    };
+
+    if (curY + 120 > H - M) {
+      ({ ctx } = createNewPage());
+      curY = M;
+    }
+    curY = drawTableHeader(ctx, curY);
+
+    if (seatRows.length === 0) {
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeRect(M, curY, CW, 46);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '16px "Noto Sans Myanmar", sans-serif';
+      ctx.fillText('ခရီးသည်စာရင်း မရှိသေးပါ။', M + 16, curY + 29);
+    } else {
+      seatRows.forEach((r, idx) => {
+        if (curY + tblRowH > H - M - 36) {
+          ({ ctx } = createNewPage());
+          curY = drawTableHeader(ctx, M);
+        }
+
+        ctx.fillStyle = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+        ctx.fillRect(M, curY, CW, tblRowH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(M, curY, CW, tblRowH);
+
+        const rowVals = [
+          r.seatNo,
+          r.ticketNo,
+          r.name,
+          r.nrc,
+          r.gender,
+          r.phone,
+          r.boardingPoint,
+          r.paymentStatus === 'paid' ? 'Paid' : 'Pending',
+          r.remark || '-'
+        ];
+
+        let x = M;
+        rowVals.forEach((val, cIdx) => {
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.moveTo(x, curY);
+          ctx.lineTo(x, curY + tblRowH);
+          ctx.stroke();
+
+          if (cIdx === 0) {
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 15px sans-serif';
+          } else if (cIdx === 1) {
+            ctx.fillStyle = '#c2410c';
+            ctx.font = 'bold 14px monospace';
+          } else if (cIdx === 7) {
+            ctx.fillStyle = val === 'Paid' ? '#15803d' : '#b45309';
+            ctx.font = 'bold 14px sans-serif';
+          } else {
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '14px "Noto Sans Myanmar", sans-serif';
+          }
+
+          ctx.fillText(fitCanvasText(ctx, val, cols[cIdx].w - 14), x + 8, curY + 25);
+          x += cols[cIdx].w;
+        });
+
+        curY += tblRowH;
+      });
+    }
+
+    // Build Multi-page A4 PDF
+    const pdf = new JsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const nowLabel = new Date().toLocaleString('en-GB');
+
+    pages.forEach((pObj, pIdx) => {
+      pObj.ctx.fillStyle = '#64748b';
+      pObj.ctx.font = '14px sans-serif';
+      pObj.ctx.fillText(`Printed: ${nowLabel}`, M, H - 22);
+      pObj.ctx.textAlign = 'right';
+      pObj.ctx.fillText(`Page ${pIdx + 1} of ${pages.length}`, W - M, H - 22);
+      pObj.ctx.textAlign = 'left';
+
+      if (pIdx > 0) pdf.addPage();
+      const imgData = pObj.canvas.toDataURL('image/jpeg', 0.94);
+      pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+    });
+
+    pdf.save(`Manifest-${trip.tripCode}-${trip.travelDate}.pdf`);
   } catch (err) {
-    const msg = (err && err.message) ? err.message : 'PDF Library ခေါ်ယူ၍ မရပါ။ Print ခလုတ်မှတစ်ဆင့် Save as PDF လုပ်နိုင်ပါသည်။';
+    const msg = (err && err.message) ? err.message : 'PDF ထုတ်၍ မရပါ။';
     alert('PDF ထုတ်ရာတွင် အခက်အခဲရှိပါသည်: ' + msg);
   } finally {
     btn.disabled = false;
@@ -259,21 +659,19 @@ function exportManifestCSV() {
   const trip = tripsMap[tripId];
   if (!trip) return;
 
-  const tripBookings = bookings.filter(b => b.tripId === trip.id && b.paymentStatus !== 'cancelled');
+  const { seatRows } = getManifestDataForTrip(trip);
   const rows = [["Seat No", "Seat Type", "Ticket No", "Booking No", "Passenger Name", "NRC", "Gender", "Phone", "Boarding Point", "Payment", "Remark"]];
 
-  tripBookings.forEach(b => {
-    (b.passengers || []).forEach(p => {
-      rows.push([
-        p.seatNo, p.isAisle ? 'Aisle Seat' : 'Standard', p.ticketNo || '', b.bookingId,
-        `"${(p.name || '').replace(/"/g, '""')}"`,
-        `"${(p.nrc || b.contactNrc || '').replace(/"/g, '""')}"`,
-        p.gender, b.contactPhone,
-        `"${(b.boardingPoint || '').replace(/"/g, '""')}"`,
-        b.paymentStatus,
-        `"${(b.remark || '').replace(/"/g, '""')}"`
-      ]);
-    });
+  seatRows.forEach(r => {
+    rows.push([
+      r.seatNo, r.isAisle ? 'Aisle Seat' : 'Standard', r.ticketNo, r.bookingId,
+      `"${(r.name || '').replace(/"/g, '""')}"`,
+      `"${(r.nrc || '').replace(/"/g, '""')}"`,
+      r.gender, r.phone,
+      `"${(r.boardingPoint || '').replace(/"/g, '""')}"`,
+      r.paymentStatus,
+      `"${(r.remark || '').replace(/"/g, '""')}"`
+    ]);
   });
 
   const csvContent = "\uFEFF" + rows.map(e => e.join(",")).join("\n");
@@ -287,7 +685,294 @@ function exportManifestCSV() {
 }
 
 // =========================================================================
-// 2. BUS TYPE SETUP, LIVE PREVIEW & TRIP SCHEDULES
+// 2. WALK-IN BOOKING (COUNTER DIRECT SEAT RESERVATION)
+// =========================================================================
+let walkInSelectedSeats = [];
+let walkInSeatMetaMap = {};
+
+function generateWalkInCode(prefix = 'UB', length = 5) {
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let res = prefix;
+  for (let i = 0; i < length; i++) {
+    res += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return res;
+}
+
+function openWalkInBookingModal() {
+  const activeTripsList = trips.filter(t => (t.status || 'active') === 'active');
+  if (activeTripsList.length === 0) {
+    alert('လက်ရှိ ပြေးဆွဲဆဲ ခရီးစဉ် (Active Trip) မရှိသေးပါ။ Setup တွင် ခရီးစဉ် အရင်ထည့်သွင်းပေးပါ။');
+    return;
+  }
+
+  walkInSelectedSeats = [];
+  document.getElementById('walkInBookingForm').reset();
+  document.getElementById('wiPaymentStatus').value = 'paid';
+  document.getElementById('wiPaymentMethod').value = 'Cash (Counter)';
+
+  const sel = document.getElementById('wiTripSelect');
+  sel.innerHTML = activeTripsList.map(t =>
+    `<option value="${escapeHtml(t.id)}">${escapeHtml(t.tripCode)} — ${escapeHtml(t.origin)} → ${escapeHtml(t.destination)} (${escapeHtml(t.travelDate)} ${escapeHtml(t.departureTime)})</option>`
+  ).join('');
+
+  onWalkInTripChange();
+  new bootstrap.Modal(document.getElementById('walkInBookingModal')).show();
+}
+
+function onWalkInTripChange() {
+  walkInSelectedSeats = [];
+  const tripId = document.getElementById('wiTripSelect').value;
+  const trip = tripsMap[tripId];
+  if (!trip) return;
+
+  const bpSel = document.getElementById('wiBoardingPoint');
+  const points = (trip.boardingPoints && trip.boardingPoints.length > 0)
+    ? trip.boardingPoints
+    : [`${trip.origin} ပင်မကားဂိတ်`];
+  bpSel.innerHTML = points.map(pt => `<option value="${escapeHtml(pt)}">${escapeHtml(pt)}</option>`).join('');
+
+  renderWalkInSeatMap(trip);
+  renderWalkInPassengerInputs();
+}
+
+function renderWalkInSeatMap(trip) {
+  const box = document.getElementById('wiSeatGridContainer');
+  const layout = getBusLayoutRowsStructure(trip);
+  const seatsState = trip.seats || {};
+  const stdPrice = Number(trip.price || 0);
+  const aislePrice = (trip.hasAisleSeats && trip.aislePrice && Number(trip.aislePrice) > 0)
+    ? Number(trip.aislePrice)
+    : stdPrice;
+
+  walkInSeatMetaMap = {};
+
+  const colWidths = [];
+  for (let c = 1; c <= layout.totalCols; c++) colWidths.push(c === layout.aisleCol ? '0.78fr' : '1fr');
+  const gridTemplate = colWidths.join(' ');
+
+  let html = `
+    <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom small fw-bold">
+      ${layout.steering === 'LHD'
+        ? `<span class="badge bg-dark">ဘယ်မောင်း</span>${layout.hasFrontDoor ? `<span class="badge bg-info text-dark">အရှေ့ပေါက်</span>` : `<span></span>`}`
+        : `${layout.hasFrontDoor ? `<span class="badge bg-info text-dark">အရှေ့ပေါက်</span>` : `<span></span>`}<span class="badge bg-dark">ညာမောင်း</span>`
+      }
+    </div>
+  `;
+
+  layout.rows.forEach(rowCells => {
+    html += `<div style="display:grid;grid-template-columns:${gridTemplate};gap:5px;margin-bottom:6px;align-items:center;">`;
+    rowCells.forEach(cell => {
+      if (cell.type === 'seat') {
+        const sNo = cell.seatNo;
+        const sInfo = seatsState[sNo] || { status: 'available' };
+        const st = sInfo.status || 'available';
+        const isSel = walkInSelectedSeats.includes(sNo);
+        walkInSeatMetaMap[sNo] = { isAisle: cell.isAisle, price: cell.isAisle ? aislePrice : stdPrice };
+
+        const gTag = (st !== 'available' && sInfo.gender)
+          ? `<span style="font-size:0.56rem;">${sInfo.gender === 'M' ? 'ကျား' : sInfo.gender === 'F' ? 'မ' : 'သံဃာ'}</span>`
+          : '';
+
+        html += `
+          <div class="wi-seat-btn ${cell.isAisle ? 'aisle-seat' : ''} ${st} ${isSel ? 'selected' : ''}"
+            ${st === 'available' ? `onclick="toggleWalkInSeat('${escapeHtml(sNo)}')"` : ''}>
+            <span>${escapeHtml(sNo)}</span>${gTag}
+          </div>
+        `;
+      } else if (cell.type === 'aisle') {
+        html += `<div class="text-center text-muted" style="font-size:0.62rem;">${escapeHtml(cell.label)}</div>`;
+      } else if (cell.type === 'door' || cell.type === 'stairs') {
+        html += `<div class="preview-door">${escapeHtml(cell.label)}</div>`;
+      } else if (cell.type === 'wc') {
+        html += `<div class="preview-door" style="border-color:#64748b;color:#334155;">WC</div>`;
+      } else {
+        html += `<div></div>`;
+      }
+    });
+    html += `</div>`;
+  });
+
+  box.innerHTML = html;
+}
+
+function toggleWalkInSeat(seatNo) {
+  const idx = walkInSelectedSeats.indexOf(seatNo);
+  if (idx > -1) {
+    walkInSelectedSeats.splice(idx, 1);
+  } else {
+    walkInSelectedSeats.push(seatNo);
+  }
+  const trip = tripsMap[document.getElementById('wiTripSelect').value];
+  if (trip) renderWalkInSeatMap(trip);
+  renderWalkInPassengerInputs();
+}
+
+function renderWalkInPassengerInputs() {
+  const lbl = document.getElementById('wiSelectedSeatsLabel');
+  const container = document.getElementById('wiPerSeatContainer');
+
+  if (walkInSelectedSeats.length === 0) {
+    lbl.textContent = 'မရွေးရသေးပါ';
+    document.getElementById('wiTotalAmountLabel').textContent = '0 MMK';
+    container.innerHTML = `<div class="text-muted small border rounded p-3 text-center bg-light">ဘယ်ဘက်ကားပုံမှ ခုံအလွတ်များကို နှိပ်၍ ရွေးချယ်ပါ။</div>`;
+    return;
+  }
+
+  lbl.textContent = walkInSelectedSeats.join(', ');
+  container.innerHTML = walkInSelectedSeats.map(sNo => {
+    const meta = walkInSeatMetaMap[sNo] || { isAisle: false, price: 0 };
+    return `
+      <div class="row g-2 align-items-center bg-light p-2 rounded border">
+        <div class="col-3 col-md-2 text-center">
+          <span class="badge bg-dark w-100 py-1">ခုံ ${escapeHtml(sNo)}</span>
+          ${meta.isAisle ? '<div class="text-danger fw-bold" style="font-size:0.62rem;">အလယ်ခုံ</div>' : ''}
+        </div>
+        <div class="col-4 col-md-2">
+          <select class="form-select form-select-sm wi-seat-gender" data-seat="${escapeHtml(sNo)}">
+            <option value="M">ကျား</option>
+            <option value="F">မ</option>
+            <option value="Monk">သံဃာ</option>
+          </select>
+        </div>
+        <div class="col-5 col-md-3">
+          <input type="text" class="form-control form-control-sm wi-seat-name" data-seat="${escapeHtml(sNo)}" placeholder="အမည် (Optional)">
+        </div>
+        <div class="col-6 col-md-3">
+          <input type="text" class="form-control form-control-sm wi-seat-nrc" data-seat="${escapeHtml(sNo)}" placeholder="NRC (Optional)">
+        </div>
+        <div class="col-6 col-md-2">
+          <input type="number" class="form-control form-control-sm fw-bold text-end wi-seat-price" data-seat="${escapeHtml(sNo)}" value="${Number(meta.price)}" oninput="recalcWalkInTotal()">
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  recalcWalkInTotal();
+}
+
+function recalcWalkInTotal() {
+  let sum = 0;
+  document.querySelectorAll('.wi-seat-price').forEach(inp => {
+    sum += Number(inp.value || 0);
+  });
+  document.getElementById('wiTotalAmountLabel').textContent = formatMMK(sum);
+}
+
+async function submitWalkInBooking(e) {
+  e.preventDefault();
+  const tripId = document.getElementById('wiTripSelect').value;
+  const trip = tripsMap[tripId];
+  if (!trip || walkInSelectedSeats.length === 0) {
+    alert('ကျေးဇူးပြု၍ ခရီးစဉ်နှင့် ထိုင်ခုံ အနည်းဆုံး (၁) ခုံ ရွေးချယ်ပါ။');
+    return;
+  }
+
+  const contactName = document.getElementById('wiCustName').value.trim();
+  const contactPhone = normalizeDigits(document.getElementById('wiCustPhone').value.trim());
+  const contactNrc = document.getElementById('wiCustNrc').value.trim() || '-';
+  const boardingPoint = document.getElementById('wiBoardingPoint').value;
+  const paymentStatus = document.getElementById('wiPaymentStatus').value;
+  const paymentMethod = document.getElementById('wiPaymentMethod').value;
+  const remark = document.getElementById('wiRemark').value.trim();
+
+  const btn = document.getElementById('btnSubmitWalkIn');
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> သိမ်းဆည်းနေသည်...`;
+
+  const bookingCode = generateWalkInCode('UB', 5);
+  const shortBatch = bookingCode.slice(2, 6);
+  let totalAmount = 0;
+
+  const passengers = walkInSelectedSeats.map(sNo => {
+    const gEl = document.querySelector(`.wi-seat-gender[data-seat="${CSS.escape(sNo)}"]`);
+    const nEl = document.querySelector(`.wi-seat-name[data-seat="${CSS.escape(sNo)}"]`);
+    const nrcEl = document.querySelector(`.wi-seat-nrc[data-seat="${CSS.escape(sNo)}"]`);
+    const pEl = document.querySelector(`.wi-seat-price[data-seat="${CSS.escape(sNo)}"]`);
+    const cleanSeat = String(sNo).replace(/[^A-Za-z0-9]/g, '');
+    const meta = walkInSeatMetaMap[sNo] || { isAisle: false, price: Number(trip.price || 0) };
+    const fare = Number(pEl ? pEl.value : meta.price);
+    totalAmount += fare;
+
+    return {
+      seatNo: sNo,
+      isAisle: Boolean(meta.isAisle),
+      seatPrice: fare,
+      gender: gEl ? gEl.value : 'M',
+      name: (nEl && nEl.value.trim()) ? nEl.value.trim() : contactName,
+      nrc: (nrcEl && nrcEl.value.trim()) ? nrcEl.value.trim() : contactNrc,
+      ticketNo: `UT${shortBatch}${cleanSeat}`,
+      boarded: false,
+      boardedAt: null
+    };
+  });
+
+  const tripRef = db.collection('trips').doc(tripId);
+  const bookingRef = db.collection('bookings').doc(bookingCode);
+
+  try {
+    await db.runTransaction(async (tx) => {
+      const tDoc = await tx.get(tripRef);
+      if (!tDoc.exists) throw new Error('ခရီးစဉ် မရှိတော့ပါ။');
+
+      const currentSeats = { ...(tDoc.data().seats || {}) };
+      for (const p of passengers) {
+        if (currentSeats[p.seatNo] && currentSeats[p.seatNo].status !== 'available') {
+          throw new Error(`ခုံနံပါတ် (${p.seatNo}) ကို အခြားသူ ရွေးချယ်သွားပါပြီ။`);
+        }
+        currentSeats[p.seatNo] = {
+          status: paymentStatus === 'paid' ? 'paid' : 'booked',
+          gender: p.gender,
+          bookingId: bookingCode,
+          ticketNo: p.ticketNo,
+          boarded: false
+        };
+      }
+
+      tx.update(tripRef, { seats: currentSeats });
+      tx.set(bookingRef, {
+        bookingId: bookingCode,
+        tripId,
+        tripCode: trip.tripCode,
+        origin: trip.origin,
+        destination: trip.destination,
+        travelDate: trip.travelDate,
+        departureTime: trip.departureTime,
+        arrivalTime: trip.arrivalTime,
+        boardingPoint,
+        paymentMethod,
+        paymentSlip: null,
+        contactName,
+        contactPhone,
+        contactNrc,
+        paymentStatus,
+        remark: remark ? `[Walk-in] ${remark}` : '[Walk-in Counter]',
+        totalAmount,
+        createdAt: new Date().toISOString(),
+        isNotified: true,
+        passengers
+      });
+    });
+
+    seenBookingIds.add(bookingCode);
+    walkInSelectedSeats = [];
+    const wiModal = bootstrap.Modal.getInstance(document.getElementById('walkInBookingModal'));
+    if (wiModal) wiModal.hide();
+
+    alert(`Walk-in ဘိုကင် အောင်မြင်ပါသည်!\nBooking No: ${bookingCode}`);
+    if (paymentStatus === 'paid') {
+      setTimeout(() => openBookingModal(bookingCode), 350);
+    }
+  } catch (err) {
+    alert(err.message || 'Walk-in ဘိုကင်တင်ရာတွင် အမှားရှိနေပါသည်။');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="fa-solid fa-check-circle me-1"></i> Walk-in ဘိုကင် အတည်ပြုမည်`;
+  }
+}
+
+// =========================================================================
+// 3. BUS TYPE SETUP, LIVE PREVIEW & TRIP SCHEDULES
 // =========================================================================
 function toggleAisleSeatInput() {
   const checked = document.getElementById('btHasAisleSeats').checked;
@@ -712,7 +1397,7 @@ async function deleteTripFromModal() {
 }
 
 // =========================================================================
-// 3. BOARDING QR SCANNER & MANUAL TICKET VERIFICATION
+// 4. BOARDING QR SCANNER & MANUAL TICKET VERIFICATION
 // =========================================================================
 function populateScannerTripSelect() {
   const sel = document.getElementById('scannerTripSelect');
