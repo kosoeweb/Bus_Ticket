@@ -214,6 +214,63 @@ body {
   justify-content: center;
   text-align: center;
 }
+/* Walk-in Interactive Seat Map */
+.walkin-bus-chassis {
+  max-width: 360px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 2.5px solid #334155;
+  border-radius: 22px 22px 12px 12px;
+  padding: 12px;
+}
+.wi-seat-btn {
+  height: 44px;
+  border-radius: 8px 8px 5px 5px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s ease;
+}
+.wi-seat-btn.aisle-seat {
+  height: 32px;
+  border-style: dashed;
+  font-size: 0.68rem;
+}
+.wi-seat-btn.available {
+  background: #ffffff;
+  border-color: #22c55e;
+  color: #15803d;
+}
+.wi-seat-btn.available:hover {
+  background: #dcfce7;
+}
+.wi-seat-btn.selected {
+  background: var(--primary-orange) !important;
+  border-color: #9a3412 !important;
+  border-style: solid !important;
+  color: #ffffff !important;
+  transform: scale(1.04);
+}
+.wi-seat-btn.booked {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #b45309;
+  cursor: not-allowed;
+}
+.wi-seat-btn.paid {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+  color: #475569;
+  cursor: not-allowed;
+}
+/* Manifest Visual Seating Plan */
 .manifest-bus-wrapper {
   border: 2px solid #1e293b;
   border-radius: 16px;
@@ -224,7 +281,7 @@ body {
   border: 1.5px solid #cbd5e1;
   border-radius: 8px;
   padding: 6px;
-  min-height: 86px;
+  min-height: 98px;
   background: #f8fafc;
   font-size: 0.72rem;
   line-height: 1.25;
@@ -242,7 +299,7 @@ body {
 }
 .manifest-seat-card.aisle-card {
   border-style: dashed;
-  min-height: 78px;
+  min-height: 88px;
   font-size: 0.66rem;
 }
 .manifest-door-card {
@@ -250,7 +307,7 @@ body {
   background: #f0f9ff;
   color: #0369a1;
   border-radius: 8px;
-  min-height: 86px;
+  min-height: 98px;
   display: flex;
   align-items: center;
   justify-content: center;
